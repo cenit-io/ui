@@ -8,13 +8,22 @@ export const OriginsColors = {
   tmp: red[200],
 };
 
-export const originBackgroundSx = (origin) => ({
-  background: OriginsColors[origin]
-});
+export const originColor = origin => OriginsColors[origin];
 
-export const originTextSx = (theme, origin) => ({
-  color: `${theme.palette.getContrastText(OriginsColors[origin])} !important`,
-  '&.Mui-checked': {
-    color: theme.palette.getContrastText(OriginsColors[origin]),
-  },
-});
+export const originBackgroundSx = origin => {
+  const color = originColor(origin);
+  return color ? { background: color } : {};
+};
+
+export const originTextSx = (theme, origin) => {
+  const color = originColor(origin);
+  if (!color) return {};
+
+  const contrastText = theme.palette.getContrastText(color);
+  return {
+    color: `${contrastText} !important`,
+    '&.Mui-checked': {
+      color: contrastText,
+    },
+  };
+};
