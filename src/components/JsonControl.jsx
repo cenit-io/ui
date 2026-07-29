@@ -6,23 +6,20 @@ import { tap, debounce } from "rxjs/operators";
 import { FormRootValue } from "../services/FormValue";
 import { useFormContext } from "./FormContext";
 import { useSpreadState } from "../common/hooks";
-
-const addons = [
-  ['lint', 'lint.js'],
-  ['lint', 'lint.css'],
-  ['lint', 'json-lint.js'],
-  ['fold', 'foldcode.js'],
-  ['fold', 'foldgutter.js'],
-  ['fold', 'brace-fold.js'],
-  ['fold', 'foldgutter.css']
-];
-
-const gutters = ["CodeMirror-lint-markers", "CodeMirror-foldgutter"];
+import { jsonControlResources } from "./jsonControlResources";
 const customCSS = ['.CodeMirror-lint-marker-error { display: none }'];
 
 const jsonStringify = value => JSON.stringify(value, null, 2);
 
-function JsonControl({ onChange, onError, value, ...otherProps }) {
+function JsonControl({
+  onChange,
+  onError,
+  value,
+  isScriptLoaded,
+  isScriptLoadSucceed,
+  onScriptLoaded: _onScriptLoaded,
+  ...otherProps
+}) {
 
   const [state, setState] = useSpreadState({
     css: customCSS,
@@ -105,14 +102,15 @@ function JsonControl({ onChange, onError, value, ...otherProps }) {
   }, [check]);
 
   const clearCss = () => css?.length && setState({ css: null });
+  const editorResources = jsonControlResources(isScriptLoaded, isScriptLoadSucceed);
 
   return (
     <CodeMirrorControl {...otherProps}
                        lineNumbers={true}
-                       addons={addons}
+                       addons={editorResources.addons}
                        value={valueProxy.current}
-                       gutters={gutters}
-                       lint={true}
+                       gutters={editorResources.gutters}
+                       lint={editorResources.lint}
                        foldGutter={true}
                        autoHeight={autoHeight}
                        viewportMargin={Infinity}
