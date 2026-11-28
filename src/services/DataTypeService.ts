@@ -1350,7 +1350,7 @@ export class Property {
   }
 
   isMany(): Observable<boolean> {
-    return this.getSchema().pipe(map(schema => schema['referenced'] || schema['type'] === 'array'));
+    return this.getSchema().pipe(map(schema => schema['type'] === 'array'));
   }
 
   isTypeMany(): boolean {
