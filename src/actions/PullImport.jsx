@@ -190,15 +190,7 @@ export default ActionRegistry.register(PullImport, {
     },
     {
       "namespace": "Setup",
-      "name": "HandlebarsTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "LiquidTemplate"
-    },
-    {
-      "namespace": "Setup",
-      "name": "PrawnTemplate"
     },
     {
       "namespace": "Setup",
@@ -227,10 +219,6 @@ export default ActionRegistry.register(PullImport, {
     {
       "namespace": "Setup",
       "name": "ConverterTransformation"
-    },
-    {
-      "namespace": "Setup",
-      "name": "HandlebarsConverter"
     },
     {
       "namespace": "Setup",

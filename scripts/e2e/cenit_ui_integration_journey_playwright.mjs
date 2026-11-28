@@ -1607,7 +1607,6 @@ const createTemplateViaSetupTemplateContract = async ({
     const base = serverUrl.replace(/\/$/, '');
     const subtypeMap = [
         { subtype: 'Setup::LiquidTemplate', mime_type: 'application/json', file_extension: 'json' },
-        { subtype: 'Setup::HandlebarsTemplate', mime_type: 'application/json', file_extension: 'json' },
         { subtype: 'Setup::ErbTemplate', mime_type: 'application/json', file_extension: 'json' }
     ];
 
@@ -1853,7 +1852,7 @@ const createTemplateViaServerRunner = ({
         "  record.code = code if record.respond_to?(:code=)",
         "  record.save!",
         "else",
-        "  classes = [Setup::LiquidTemplate, Setup::ErbTemplate, Setup::HandlebarsTemplate, Setup::RubyTemplate]",
+        "  classes = [Setup::LiquidTemplate, Setup::ErbTemplate, Setup::RubyTemplate]",
         "  create_error = nil",
         "  attrs = { namespace: namespace, name: name, code: code }",
         "  attrs[:source_data_type] = source if source",

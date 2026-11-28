@@ -191,15 +191,7 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "HandlebarsTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "LiquidTemplate"
-    },
-    {
-      "namespace": "Setup",
-      "name": "PrawnTemplate"
     },
     {
       "namespace": "Setup",
@@ -228,10 +220,6 @@ export default ActionRegistry.register(Cross, {
     {
       "namespace": "Setup",
       "name": "ConverterTransformation"
-    },
-    {
-      "namespace": "Setup",
-      "name": "HandlebarsConverter"
     },
     {
       "namespace": "Setup",
@@ -279,15 +267,7 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "HandlebarsTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "LiquidTemplate"
-    },
-    {
-      "namespace": "Setup",
-      "name": "PrawnTemplate"
     },
     {
       "namespace": "Setup",
@@ -316,10 +296,6 @@ export default ActionRegistry.register(Cross, {
     {
       "namespace": "Setup",
       "name": "ConverterTransformation"
-    },
-    {
-      "namespace": "Setup",
-      "name": "HandlebarsConverter"
     },
     {
       "namespace": "Setup",
