@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { verifyRecordDeletion, verifyDataType } from './db_verification.mjs';
 import { STEP2_SNIPPET_FIELD_SELECTOR_PLAN } from './lib/step2_snippet_field_selectors.mjs';
 import { matchesDataTypeDigestPost } from './lib/step2_template_contract.mjs';
+import { dockerTargets } from './lib/docker_targets.mjs';
 
 // Environment variables
 const uiUrl = process.env.CENIT_UI_URL || 'http://localhost:3002';
@@ -18,6 +19,7 @@ const authStateFile = process.env.CENIT_E2E_AUTH_STATE_FILE;
 const useAuthState = process.env.CENIT_E2E_USE_AUTH_STATE === '1';
 const cleanup = process.env.CENIT_E2E_CLEANUP !== '0';
 const step1Only = process.env.CENIT_E2E_STEP1_ONLY === '1';
+const containers = dockerTargets();
 
 // Journey configuration
 const namespaceName = process.env.CENIT_E2E_JOURNEY_NAMESPACE || 'E2E_INTEGRATION';
@@ -183,7 +185,7 @@ const cleanupCorruptedDataTypesForNamespace = (
     try {
         const result = spawnSync(
             'docker',
-            ['exec', 'cenit-mongo_server-1', 'mongosh', 'cenit', '--quiet', '--eval', query],
+            ['exec', containers.mongo, 'mongosh', 'cenit', '--quiet', '--eval', query],
             { encoding: 'utf8' }
         );
         if (result.error) throw result.error;
@@ -243,7 +245,7 @@ const runTenantScopedRailsRunner = (rubyBody, { tenantId = activeTenantId, userE
 
     return spawnSync(
         'docker',
-        ['exec', 'cenit-server-1', 'bundle', 'exec', 'rails', 'runner', ruby],
+        ['exec', containers.server, 'bundle', 'exec', 'rails', 'runner', ruby],
         { encoding: 'utf8' }
     );
 };
@@ -2563,7 +2565,7 @@ const resolveDataTypeIdViaMongo = ({ namespace, name }) => {
     try {
         const result = spawnSync(
             'docker',
-            ['exec', 'cenit-mongo_server-1', 'mongosh', 'cenit', '--quiet', '--eval', query],
+            ['exec', containers.mongo, 'mongosh', 'cenit', '--quiet', '--eval', query],
             { encoding: 'utf8' }
         );
         if (result.error || result.status !== 0) return null;

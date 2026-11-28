@@ -1,4 +1,5 @@
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { dockerTargets } from './lib/docker_targets.mjs';
 
 function esc(value) {
     return String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -25,8 +26,8 @@ function runTenantScopedRailsQuery(body) {
         "end"
     ].join('; ');
 
-    return execSync(
-        `docker exec cenit-server-1 bundle exec rails runner "${ruby.replace(/"/g, '\\"').replace(/\n/g, ' ')}"`,
+    return execFileSync(
+        'docker', ['exec', dockerTargets().server, 'bundle', 'exec', 'rails', 'runner', ruby],
         { encoding: 'utf8' }
     ).trim();
 }

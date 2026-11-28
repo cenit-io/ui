@@ -4,9 +4,14 @@ set -euo pipefail
 # This script verifies the database state after the E2E integration journey test.
 
 CENIT_E2E_CLEANUP="${CENIT_E2E_CLEANUP:-1}"
+MONGO_CONTAINER="${CENIT_E2E_MONGO_CONTAINER:-${COMPOSE_PROJECT_NAME:-cenit}-mongo_server-1}"
 NAMESPACE="${CENIT_E2E_JOURNEY_NAMESPACE:-E2E_INTEGRATION}"
-DT_NAME="${CENIT_E2E_JOURNEY_DATATYPE_NAME:-Lead}"
-RECORD_NAME="${CENIT_E2E_JOURNEY_RECORD_NAME:-John Lead E2E}"
+: "${CENIT_E2E_TIMESTAMP:?Use the timestamp emitted by the journey wrapper}"
+RUN_SUFFIX="${CENIT_E2E_TIMESTAMP: -6}"
+DT_NAME="${CENIT_E2E_JOURNEY_DATATYPE_NAME:-Lead}_$RUN_SUFFIX"
+TEMPLATE_NAME="${CENIT_E2E_JOURNEY_TEMPLATE_NAME:-Lead_to_CRM}_$RUN_SUFFIX"
+FLOW_NAME="${CENIT_E2E_JOURNEY_FLOW_NAME:-Export_Leads}_$RUN_SUFFIX"
+RECORD_NAME="${CENIT_E2E_JOURNEY_RECORD_NAME:-John Lead E2E} $RUN_SUFFIX"
 
 echo "Running MongoDB verification for Integration Journey (CLEANUP=$CENIT_E2E_CLEANUP)..."
 
@@ -16,7 +21,8 @@ check_exists() {
     local query="$2"
     local label="$3"
     
-    local found=$(docker exec cenit-mongo_server-1 mongosh cenit --quiet --eval "
+    local found
+    found=$(docker exec "$MONGO_CONTAINER" mongosh cenit --quiet --eval "
         let found = false;
         db.getCollectionNames().forEach(col => {
             if (col.endsWith('$col_pattern') && !col.startsWith('tmp_')) {
@@ -37,13 +43,16 @@ check_exists() {
             echo "ERROR: $label NOT FOUND but should exist." >&2
             return 1
         fi
-    else
+    elif [[ "$found" == FOUND:* ]]; then
         if [[ "$CENIT_E2E_CLEANUP" == "1" ]]; then
             echo "ERROR: $label STILL EXISTS in ${found#FOUND:} but should have been cleaned up." >&2
             return 1
         else
             echo "PASSED: $label verified in ${found#FOUND:}."
         fi
+    else
+        echo "ERROR: Unexpected MongoDB verification result for $label." >&2
+        return 1
     fi
     return 0
 }
@@ -52,10 +61,10 @@ check_exists() {
 check_exists "_setup_data_types" "{ namespace: '$NAMESPACE', name: '$DT_NAME' }" "Data Type"
 
 # 2. Template
-check_exists "_setup_templates" "{ namespace: '$NAMESPACE', name: 'Lead_to_CRM' }" "Template"
+check_exists "_setup_templates" "{ namespace: '$NAMESPACE', name: '$TEMPLATE_NAME' }" "Template"
 
 # 3. Flow
-check_exists "_setup_flows" "{ namespace: '$NAMESPACE', name: 'Export_Leads' }" "Flow"
+check_exists "_setup_flows" "{ namespace: '$NAMESPACE', name: '$FLOW_NAME' }" "Flow"
 
 # 4. Record
 check_exists "" "{ name: '$RECORD_NAME' }" "Record"

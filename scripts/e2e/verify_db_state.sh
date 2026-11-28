@@ -5,6 +5,7 @@ set -euo pipefail
 # It checks if the "Contact" record and Data Type were handled correctly based on cleanup settings.
 
 CENIT_E2E_CLEANUP="${CENIT_E2E_CLEANUP:-1}"
+MONGO_CONTAINER="${CENIT_E2E_MONGO_CONTAINER:-${COMPOSE_PROJECT_NAME:-cenit}-mongo_server-1}"
 NAMESPACE="E2E_CONTACT_FLOW"
 NAME="Contact"
 RECORD_NAME="John Contact E2E"
@@ -12,7 +13,7 @@ RECORD_NAME="John Contact E2E"
 echo "Running MongoDB verification (CLEANUP=$CENIT_E2E_CLEANUP)..."
 
 # 1. Verification of Data Type (multi-collection aware)
-DT_SEARCH=$(docker exec cenit-mongo_server-1 mongosh cenit --quiet --eval "
+DT_SEARCH=$(docker exec "$MONGO_CONTAINER" mongosh cenit --quiet --eval "
     let foundCol = null;
     let foundDt = null;
     db.getCollectionNames().forEach(col => {
@@ -49,7 +50,7 @@ else
         echo "Data Type '$NAMESPACE | $NAME' verified in collection: $COL_NAME"
         
         # Schema Validation: Check for embedded schema OR snippet reference
-        SCHEMA_VALID=$(docker exec cenit-mongo_server-1 mongosh cenit --quiet --eval "
+        SCHEMA_VALID=$(docker exec "$MONGO_CONTAINER" mongosh cenit --quiet --eval "
             let dt = $DT_JSON;
             if (dt && (dt.schema || dt.snippet_id || dt.schema_id)) {
                 print('VALID');
@@ -68,7 +69,7 @@ fi
 
 # 2. Verify record cleanup (multi-collection aware)
 # We search for the record name in all collections except system ones.
-RECORD_SEARCH=$(docker exec cenit-mongo_server-1 mongosh cenit --quiet --eval "
+RECORD_SEARCH=$(docker exec "$MONGO_CONTAINER" mongosh cenit --quiet --eval "
     let found = false;
     db.getCollectionNames().forEach(col => {
         if (col.includes('_') && !col.startsWith('tmp_') && !col.startsWith('admin_') && col !== 'cenit_tokens') {
