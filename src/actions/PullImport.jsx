@@ -358,10 +358,6 @@ export default ActionRegistry.register(PullImport, {
     },
     {
       "namespace": "Setup",
-      "name": "LazadaAuthorization"
-    },
-    {
-      "namespace": "Setup",
       "name": "OauthAuthorization"
     },
     {
