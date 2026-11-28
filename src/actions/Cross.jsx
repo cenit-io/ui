@@ -456,10 +456,6 @@ export default ActionRegistry.register(Cross, {
     {
       "namespace": "Setup",
       "name": "Scheduler"
-    },
-    {
-      "namespace": "Setup",
-      "name": "CrossSharedCollection"
     }
   ],
   group: 3

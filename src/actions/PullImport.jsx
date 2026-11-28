@@ -124,7 +124,10 @@ const PullImport = ({ docked, dataType, onSubjectPicked, height }) => {
           throw ({ response: { data: error } });
         }
 
-        return API.post('setup', 'data_type', data_type.id, 'digest', 'pull_import', {
+        const path = dataType.namespace === 'Setup' && dataType.name === 'Collection'
+          ? ['setup', 'collection', 'import']
+          : ['setup', 'data_type', data_type.id, 'digest', 'pull_import'];
+        return API.post(...path, {
           headers: {
             'X-Digest-Options': JSON.stringify({
               task_description: task_description.trim() || null

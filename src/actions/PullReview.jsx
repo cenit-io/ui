@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import ActionRegistry, { ActionKind } from "./ActionRegistry";
 import Button from "@mui/material/Button";
 import { CircularProgress, LinearProgress } from "@mui/material";
@@ -25,8 +25,6 @@ import FormEditor from "../components/FormEditor";
 import { FormRootValue } from "../services/FormValue";
 import API from "../services/ApiService";
 import { Config } from "../common/Symbols";
-import { underscore } from "../common/strutls";
-import Loading from "../components/Loading";
 import { ExecutionMonitor } from "./ExecutionMonitor";
 
 const ReviewIcon = () => (
@@ -274,99 +272,30 @@ function PullState() {
   );
 }
 
-export function pullParametersSchema(pull_parameters) {
-  const properties = {};
-  const requiredProperties = [];
-  const schema = { type: 'object', properties, required: requiredProperties };
-  pull_parameters.forEach(({ id, label, type, many, required, description }) => {
-    const propertySchema = properties[id] = { title: label, description };
-    if (many) {
-      propertySchema.type = 'array';
-      if (type) {
-        propertySchema.items = { type }
-      }
-    } else if (type) {
-      propertySchema.type = type;
-    }
-    if (required) {
-      requiredProperties.push(id);
-    }
-  });
-  if (!requiredProperties.length) {
-    delete schema.required;
-  }
-  return schema;
-}
-
-function PullForm({ docked, dataType, onSubjectPicked, height }) {
-
-  const [state, setState] = useSpreadState();
-
-  const { pull_parameters, formDataType } = state;
-
+function PullForm({ docked, onSubjectPicked, height }) {
   const [containerState, setContainerState] = useContainerContext();
+  const { pull_data, record } = containerState;
+  const value = useMemo(() => new FormRootValue({}), []);
+  const formDataType = useMemo(() => DataType.from({
+    name: 'Pull Review',
+    schema: { type: 'object', properties: { state: {} } },
+    [Config]: { fields: { state: { control: PullState } } }
+  }), []);
 
-  const { pull_data, record, collectionDataType } = containerState;
-
-  const value = useRef(new FormRootValue({
-    ...pull_data.pull_parameters
-  }));
-
-  const shared_collection_id = record.shared_collection?.id;
-
-  useEffect(() => {
-    const subscription = (
-      shared_collection_id
-        ? API.get('setup', 'cross_shared_collection', shared_collection_id, { viewport: '{pull_parameters}' })
-        : of({ pull_parameters: [] })
-    ).subscribe(({ pull_parameters }) => {
-      pull_parameters = pull_parameters || [];
-      const schema = pullParametersSchema(pull_parameters);
-      schema.properties.state = {};
-      const formDataType = DataType.from({
-        name: 'Pull Review',
-        schema,
-        [Config]: {
-          fields: {
-            ...pull_parameters.reduce((config, p) => {
-              config[p.id] = { readOnly: true };
-              return config;
-            }, {}),
-            state: {
-              control: PullState
-            }
-          }
-        }
-      });
-
-      setState({ pull_parameters, formDataType });
-    })
-
-  }, [shared_collection_id]);
-
-  const handleFormSubmit = (_, formValue) => {
-    const value = formValue.get();
-    const pp = {};
-    pull_parameters.forEach(({ id }) => pp[id] = value[id]);
-    const formData = { pull_parameters: pp };
-    const slug = underscore(dataType.name);
-    return API.post('setup', slug, record.id, 'digest', 'pull', formData).pipe(
+  const handleFormSubmit = () =>
+    API.post('setup', 'pull_import', record.id, 'digest', 'pull', {}).pipe(
       tap(() => setContainerState({ dirty: true }))
     );
-  };
 
   if (Object.keys(pull_data.new_records).length + Object.keys(pull_data.updated_records).length) {
-    if (formDataType) {
-      return <FormEditor docked={docked}
-        dataType={formDataType}
-        height={height}
-        submitIcon={<ReviewIcon />}
-        onFormSubmit={handleFormSubmit}
-        onSubjectPicked={onSubjectPicked}
-        successControl={ExecutionMonitor}
-        value={value.current} />;
-    }
-    return <Loading />;
+    return <FormEditor docked={docked}
+      dataType={formDataType}
+      height={height}
+      submitIcon={<ReviewIcon />}
+      onFormSubmit={handleFormSubmit}
+      onSubjectPicked={onSubjectPicked}
+      successControl={ExecutionMonitor}
+      value={value} />;
   }
 
   return (
@@ -399,8 +328,5 @@ export default ActionRegistry.register(PullReview, {
   icon: ReviewIcon,
   arity: 1,
   title: 'Review',
-  onlyFor: [
-    { namespace: 'Setup', name: 'PullImport' },
-    { namespace: 'Setup', name: 'SharedCollectionPull' }
-  ]
+  onlyFor: [{ namespace: 'Setup', name: 'PullImport' }]
 });
