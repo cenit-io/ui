@@ -199,10 +199,6 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "XsltTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "ParserTransformation"
     },
     {
@@ -232,10 +228,6 @@ export default ActionRegistry.register(Cross, {
     {
       "namespace": "Setup",
       "name": "RubyConverter"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltConverter"
     },
     {
       "namespace": "Setup",
@@ -275,10 +267,6 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "XsltTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "ParserTransformation"
     },
     {
@@ -308,10 +296,6 @@ export default ActionRegistry.register(Cross, {
     {
       "namespace": "Setup",
       "name": "RubyConverter"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltConverter"
     },
     {
       "namespace": "Setup",
@@ -391,10 +375,6 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "XsltValidator"
-    },
-    {
-      "namespace": "Setup",
       "name": "AlgorithmValidator"
     },
     {
@@ -411,19 +391,11 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "XsltValidator"
-    },
-    {
-      "namespace": "Setup",
       "name": "AlgorithmValidator"
     },
     {
       "namespace": "Setup",
       "name": "EdiValidator"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltValidator"
     },
     {
       "namespace": "Setup",

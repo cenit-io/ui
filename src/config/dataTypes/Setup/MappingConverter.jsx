@@ -216,7 +216,7 @@ function dynamicConfig({ source_data_type, target_data_type }, state, user) {
                         }
                       },
                       transformation: {
-                        typesFilter: dataTypes => dataTypes.filter( // TODO Exclude XSLT template when bulk source
+                        typesFilter: dataTypes => dataTypes.filter(
                           ({ name }) => name.includes('Template') || name.includes('Converter')
                         ),
                         newSeed: (value, transformationDataType) => {

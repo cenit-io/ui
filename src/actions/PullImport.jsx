@@ -198,10 +198,6 @@ export default ActionRegistry.register(PullImport, {
     },
     {
       "namespace": "Setup",
-      "name": "XsltTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "ParserTransformation"
     },
     {
@@ -231,10 +227,6 @@ export default ActionRegistry.register(PullImport, {
     {
       "namespace": "Setup",
       "name": "RubyConverter"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltConverter"
     },
     {
       "namespace": "Setup",
@@ -291,10 +283,6 @@ export default ActionRegistry.register(PullImport, {
     {
       "namespace": "Setup",
       "name": "CustomValidator"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltValidator"
     },
     {
       "namespace": "Setup",
