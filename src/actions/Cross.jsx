@@ -179,10 +179,6 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "ApiSpec"
-    },
-    {
-      "namespace": "Setup",
       "name": "Translator"
     },
     {

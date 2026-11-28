@@ -126,20 +126,12 @@ export const TasksHierarchy = [
     "name": "SharedCollectionPull"
   },
   {
-    "namespace": "Setup",
-    "name": "ApiPull"
-  },
-  {
     "namespace": "",
     "name": "ScriptExecution"
   },
   {
     "namespace": "Setup",
     "name": "AlgorithmExecution"
-  },
-  {
-    "namespace": "Setup",
-    "name": "ApiSpecImport"
   },
   {
     "namespace": "Setup",

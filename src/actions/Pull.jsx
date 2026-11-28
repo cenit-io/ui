@@ -123,9 +123,5 @@ export default ActionRegistry.register(Pull, {
     {
       namespace: 'Setup',
       name: 'CrossSharedCollection'
-    },
-    {
-      namespace: 'Setup',
-      name: 'ApiSpec'
     }]
 });
