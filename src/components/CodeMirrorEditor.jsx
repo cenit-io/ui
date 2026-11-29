@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import CodeMirror from 'codemirror';
-import { from, of } from "rxjs";
+import { from } from "rxjs";
 import clsx from "clsx";
 import Box from "@mui/material/Box";
 
@@ -8,9 +8,9 @@ import 'codemirror/addon/mode/loadmode';
 import 'codemirror/mode/meta';
 import 'codemirror/lib/codemirror.css';
 
-import zzip from "../util/zzip";
 import Random from "../util/Random";
 import { useSpreadState } from "../common/hooks";
+import { codeMirrorResourceLoaders } from "./codeMirrorResources";
 
 const ExtraModeTypes = {
   Java: ['text/x-java-source']
@@ -110,13 +110,12 @@ export default function CodeMirrorEditor(
         ).mode
       );
 
-      const subscription = zzip(
-        (theme && from(import(`codemirror/theme/${theme || 'default'}.css`))) || of(true),
-        (cmMode === 'null' && of(true)) || from(import(`codemirror/mode/${cmMode}/${cmMode}.js`)),
-        ...(addons || []).map(
-          addon => from(import(`codemirror/addon/${addon[0]}/${addon[1]}.js`))
-        )
-      ).subscribe(
+      const resourceLoaders = codeMirrorResourceLoaders({
+        theme,
+        mode: cmMode,
+        addons,
+      });
+      const subscription = from(Promise.all(resourceLoaders.map(loader => loader()))).subscribe(
         () => {
           const opts = {
             mode: cmMime,
@@ -139,7 +138,18 @@ export default function CodeMirrorEditor(
       return () => subscription.unsubscribe();
     }
 
-  }, [editor, property, mime, mode, addons, gutters, viewportMargin]);
+  }, [
+    editor,
+    property,
+    mime,
+    mode,
+    theme,
+    lineNumbers,
+    viewportMargin,
+    lint,
+    foldGutter,
+    addons
+  ]);
 
   useEffect(() => {
     if (editor) {

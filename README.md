@@ -137,7 +137,8 @@ CENIT_UI=http://localhost:3002
 
 ## E2E checks
 
-UI E2E scripts in this repo delegate to backend scripts so both repos share one stable contract.
+This repo owns the browser E2E tests. The Cenit backend owns its API
+journeys; some UI wrappers can run those separately as optional prechecks.
 
 ### Login check
 
@@ -158,7 +159,8 @@ npm run e2e:contact-flow
 Driver note:
 
 - `CENIT_E2E_DRIVER=pwcli` can fail on large inline `run-code` payloads in some environments.
-- The backend delegated runner now auto-falls back to the node-playwright driver for this case.
+- Use `CENIT_E2E_DRIVER=node` for the full flow including UI cleanup.
+  The Playwright CLI driver only supports `CENIT_E2E_CLEANUP=0`.
 
 Default contract:
 
@@ -167,6 +169,10 @@ Default contract:
 - Record: `John Contact E2E`
 - Cleanup enabled by default (`CENIT_E2E_CLEANUP=1`)
 - Deterministic DB reset enabled by default (`CENIT_E2E_RESET_STACK=1`, `CENIT_E2E_BUILD_STACK=0`)
+
+The browser creates the document type and record and deletes them when cleanup
+is enabled. Read-only MongoDB checks verify persistence and cleanup; a failed
+query fails the test.
 
 Useful overrides:
 
@@ -189,9 +195,33 @@ If backend repo is not a sibling at `../cenit`:
 export CENIT_ROOT=/absolute/path/to/cenit
 ```
 
-Artifacts are produced by the backend runner at:
+### Integration journey
 
-- `../cenit/output/playwright`
+```bash
+npx playwright install chromium
+CENIT_E2E_REQUIRE_BUNDLE=1 npm run e2e:integration-journey
+```
+
+The journey creates a document type, a Liquid template, a resource path, a
+flow, and a record through the UI. It sends the selected record to the flow,
+waits for the execution monitor to report completion, and verifies the record
+and execution IDs through a read-only query in the Cenit server container.
+It does not use Vite source imports or backend writes as fallbacks.
+
+By default the wrapper starts and removes its own Compose project. Select
+the images with `CENIT_SERVER_IMAGE` and `CENIT_UI_IMAGE`. When reusing an
+already-running disposable stack, set `CENIT_E2E_AUTOSTART=0` and pass its
+`COMPOSE_PROJECT_NAME` (or `CENIT_E2E_SERVER_CONTAINER` for DB verification).
+The default local URLs are `http://localhost:3002` for UI and
+`http://localhost:3000` for Cenit. The wrapper refuses non-local endpoints.
+The contact and integration journeys do not run backend API prechecks.
+Run the API-only journeys separately from the Cenit repository.
+
+Screenshots, a video, the Playwright trace, and loaded UI module paths
+are stored in a timestamped journey subdirectory.
+
+Browser artifacts are written under `output/playwright` in this repo unless
+`CENIT_E2E_OUTPUT_DIR` is set. Treat traces and screenshots as private test data.
 
 ## GHCR publish and branch/tag policy
 

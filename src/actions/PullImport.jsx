@@ -124,7 +124,10 @@ const PullImport = ({ docked, dataType, onSubjectPicked, height }) => {
           throw ({ response: { data: error } });
         }
 
-        return API.post('setup', 'data_type', data_type.id, 'digest', 'pull_import', {
+        const path = dataType.namespace === 'Setup' && dataType.name === 'Collection'
+          ? ['setup', 'collection', 'import']
+          : ['setup', 'data_type', data_type.id, 'digest', 'pull_import'];
+        return API.post(...path, {
           headers: {
             'X-Digest-Options': JSON.stringify({
               task_description: task_description.trim() || null
@@ -187,23 +190,11 @@ export default ActionRegistry.register(PullImport, {
     },
     {
       "namespace": "Setup",
-      "name": "HandlebarsTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "LiquidTemplate"
     },
     {
       "namespace": "Setup",
-      "name": "PrawnTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "RubyTemplate"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltTemplate"
     },
     {
       "namespace": "Setup",
@@ -227,10 +218,6 @@ export default ActionRegistry.register(PullImport, {
     },
     {
       "namespace": "Setup",
-      "name": "HandlebarsConverter"
-    },
-    {
-      "namespace": "Setup",
       "name": "LiquidConverter"
     },
     {
@@ -240,10 +227,6 @@ export default ActionRegistry.register(PullImport, {
     {
       "namespace": "Setup",
       "name": "RubyConverter"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltConverter"
     },
     {
       "namespace": "Setup",
@@ -303,10 +286,6 @@ export default ActionRegistry.register(PullImport, {
     },
     {
       "namespace": "Setup",
-      "name": "XsltValidator"
-    },
-    {
-      "namespace": "Setup",
       "name": "AlgorithmValidator"
     },
     {
@@ -352,10 +331,6 @@ export default ActionRegistry.register(PullImport, {
     {
       "namespace": "Setup",
       "name": "AppAuthorization"
-    },
-    {
-      "namespace": "Setup",
-      "name": "LazadaAuthorization"
     },
     {
       "namespace": "Setup",

@@ -12,7 +12,6 @@ import TemplateIcon from "../icons/TemplateIcon";
 import ParserIcon from "../icons/ParserIcon";
 import UpdaterIcon from "../icons/UpdaterIcon";
 import ConnectorIcon from "../icons/ConnectorIcon";
-import ApiSpecsIcon from "../icons/ApiSpecsIcon";
 import GatewayIcon from "../icons/GatewayIcon";
 import ConverterIcon from "../icons/ConverterIcon";
 import AlgorithmIcon from "../icons/AlgorithmIcon";
@@ -22,7 +21,6 @@ import FileTypesIcon from "../icons/FileTypesIcon";
 import DocumentTypesIcon from "../icons/DocumentTypesIcon";
 import MonitorIcon from "../icons/MonitorIcon";
 import CollectionIcon from "../icons/CollectionIcon";
-import SharedCollectionIcon from "../icons/SharedCollectionIcon";
 import IntegrationIcon from "../icons/IntegrationIcon";
 import SecurityIcon from "../icons/SecurityIcon";
 import ComputeIcon from "../icons/ComputeIcon";
@@ -194,15 +192,6 @@ export default {
             name: 'Collection'
           },
           icon: <CollectionIcon component="svg" />
-        },
-        {
-          type: DataTypeSubject.type,
-          title: 'Shared Collections',
-          $ref: {
-            namespace: 'Setup',
-            name: 'CrossSharedCollection'
-          },
-          icon: <SharedCollectionIcon component="svg" />
         }
       ]
     },
@@ -434,15 +423,6 @@ export default {
             name: 'SmtpProvider'
           },
           icon: <EmailChannelsIcon component="svg" />
-        },
-        {
-          type: DataTypeSubject.type,
-          title: 'API Specs',
-          $ref: {
-            namespace: 'Setup',
-            name: 'ApiSpec'
-          },
-          icon: <ApiSpecsIcon component="svg" />
         }
       ]
     },
