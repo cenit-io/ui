@@ -179,10 +179,6 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "ApiSpec"
-    },
-    {
-      "namespace": "Setup",
       "name": "Translator"
     },
     {
@@ -195,23 +191,11 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "HandlebarsTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "LiquidTemplate"
     },
     {
       "namespace": "Setup",
-      "name": "PrawnTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "RubyTemplate"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltTemplate"
     },
     {
       "namespace": "Setup",
@@ -235,10 +219,6 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "HandlebarsConverter"
-    },
-    {
-      "namespace": "Setup",
       "name": "LiquidConverter"
     },
     {
@@ -248,10 +228,6 @@ export default ActionRegistry.register(Cross, {
     {
       "namespace": "Setup",
       "name": "RubyConverter"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltConverter"
     },
     {
       "namespace": "Setup",
@@ -283,23 +259,11 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "HandlebarsTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "LiquidTemplate"
     },
     {
       "namespace": "Setup",
-      "name": "PrawnTemplate"
-    },
-    {
-      "namespace": "Setup",
       "name": "RubyTemplate"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltTemplate"
     },
     {
       "namespace": "Setup",
@@ -323,10 +287,6 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "HandlebarsConverter"
-    },
-    {
-      "namespace": "Setup",
       "name": "LiquidConverter"
     },
     {
@@ -336,10 +296,6 @@ export default ActionRegistry.register(Cross, {
     {
       "namespace": "Setup",
       "name": "RubyConverter"
-    },
-    {
-      "namespace": "Setup",
-      "name": "XsltConverter"
     },
     {
       "namespace": "Setup",
@@ -419,10 +375,6 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "XsltValidator"
-    },
-    {
-      "namespace": "Setup",
       "name": "AlgorithmValidator"
     },
     {
@@ -439,10 +391,6 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "XsltValidator"
-    },
-    {
-      "namespace": "Setup",
       "name": "AlgorithmValidator"
     },
     {
@@ -451,19 +399,11 @@ export default ActionRegistry.register(Cross, {
     },
     {
       "namespace": "Setup",
-      "name": "XsltValidator"
-    },
-    {
-      "namespace": "Setup",
       "name": "Collection"
     },
     {
       "namespace": "Setup",
       "name": "Scheduler"
-    },
-    {
-      "namespace": "Setup",
-      "name": "CrossSharedCollection"
     }
   ],
   group: 3

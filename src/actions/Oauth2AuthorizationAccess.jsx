@@ -111,10 +111,6 @@ export default ActionRegistry.register(Oauth2AuthorizationAccess, {
     {
       'namespace': 'Setup',
       'name': 'AppAuthorization'
-    },
-    {
-      'namespace': 'Setup',
-      'name': 'LazadaAuthorization'
     }
   ]
 });

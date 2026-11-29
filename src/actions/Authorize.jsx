@@ -142,10 +142,6 @@ export default ActionRegistry.register(Authorize, {
     },
     {
       'namespace': 'Setup',
-      'name': 'LazadaAuthorization'
-    },
-    {
-      'namespace': 'Setup',
       'name': 'OauthAuthorization'
     },
     {

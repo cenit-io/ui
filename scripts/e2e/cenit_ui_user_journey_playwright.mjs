@@ -328,9 +328,10 @@ async function clickToolbarActionByLabel(page, labelRegex) {
 }
 
 async function openDocumentTypes(page) {
+  const collectionTitle = /^(Document Types|Jsondatatypes|My Custom Titles)$/i;
   const isInDocumentTypes = async () => {
     const text = await getActiveWorkspaceHeadingText(page);
-    if (/\b(Document Types|Jsondatatypes)\b/i.test(text)) return true;
+    if (collectionTitle.test(text)) return true;
 
     const panel = await resolveWorkPanel(page);
     const requiredColumns = ['Namespace', 'Name', 'Slug'];
@@ -348,7 +349,7 @@ async function openDocumentTypes(page) {
 
   for (let attempt = 1; attempt <= 8; attempt += 1) {
     if (await isInDocumentTypes()) return;
-    await clickWorkspaceTab(page, /^Document Types$/i, 'last').catch(() => false);
+    await clickWorkspaceTab(page, collectionTitle, 'last').catch(() => false);
     await page.waitForTimeout(350);
     if (await isInDocumentTypes()) return;
 
@@ -379,10 +380,9 @@ async function openDocumentTypes(page) {
       for (let i = 0; i < count; i += 1) {
         const item = candidates.nth(i);
         if (!(await item.isVisible().catch(() => false))) continue;
-        const box = await item.boundingBox().catch(() => null);
-        if (box && box.x > 320) continue;
         await item.click({ force: true }).catch(() => null);
         await page.waitForTimeout(300);
+        if (await isInDocumentTypes()) return;
         break;
       }
     }

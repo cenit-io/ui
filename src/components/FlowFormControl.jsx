@@ -50,24 +50,28 @@ export default function FlowFormControl({
   const { event, translator, custom_data_type, data_type_scope, response_translator } = formValue;
 
   const valueOf = useCallback(name => {
-    const formValue = value.get();
-    if (formValue[name]) {
+    const selection = value.get()[name];
+    if (selection) {
       const prop = properties.find(p => p.name === name);
       if (prop) {
         return prop.isSimple().pipe(
           switchMap(simple => {
             if (simple) {
-              return of(formValue[name]);
+              return of(selection);
             }
-            const id = formValue[name].id;
-            if (cache.current[name]?.id !== id) {
+            const { id } = selection;
+            if (!id) {
+              return of(null);
+            }
+            const entry = cache.current[name];
+            if (entry?.id !== id) {
               return prop.dataType.get(id).pipe(
                 tap(value => cache.current[name] = {
                   id, value
                 })
               );
             }
-            return of(cache.current[name].value);
+            return of(entry.value);
           })
         )
       }
@@ -92,7 +96,12 @@ export default function FlowFormControl({
         valueOf('event'),
         valueOf('translator'),
       ).subscribe(
-        ([event, { type, source_data_type, target_data_type }]) => {
+        ([event, selectedTranslator]) => {
+          if (!selectedTranslator) {
+            setState({ loading: false });
+            return;
+          }
+          const { type, source_data_type, target_data_type } = selectedTranslator;
           const customDataType = value.get().custom_data_type;
           let done;
           let translatorDataTye;
@@ -152,6 +161,7 @@ export default function FlowFormControl({
 
       return () => subscription.unsubscribe();
     } else {
+      setState({ loading: false });
       value.propertyValue('custom_data_type').delete();
       value.propertyValue('data_type_scope').delete();
       setHidden({ custom_data_type: true, data_type_scope: true });
