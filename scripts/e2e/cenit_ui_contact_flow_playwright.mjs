@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { verifyRecordDeletion, verifyDataType } from './db_verification.mjs';
+import { verifyJourneyDatabase } from './lib/verify_journey_db.mjs';
 
 const uiUrl = process.env.CENIT_UI_URL || 'http://localhost:3002';
 const serverUrl = process.env.CENIT_SERVER_URL || 'http://localhost:3000';
@@ -1008,6 +1008,9 @@ try {
   fs.mkdirSync(outputDir, { recursive: true });
   // Keep the primary artifact as proof of successful record creation before cleanup.
   await page.screenshot({ path: screenshotFile, fullPage: true });
+  await runStep(page, 'verify-persisted-fixtures', 30000, async () => {
+    verifyJourneyDatabase('contact', false, namespaceName, dataTypeName, recordName);
+  });
 
   if (cleanupEnabled) {
     await runStep(page, 'cleanup-record-and-data-type', 180000, async () => {
@@ -1026,6 +1029,7 @@ try {
       if (!dataTypeRemoved) {
         throw new Error(`Cleanup failed: data type '${namespaceName} | ${dataTypeName}' was not found.`);
       }
+      verifyJourneyDatabase('contact', true, namespaceName, dataTypeName, recordName);
       await page.screenshot({ path: cleanupScreenshotFile, fullPage: true }).catch(() => null);
     });
   }
@@ -1046,29 +1050,6 @@ try {
   ];
   fs.writeFileSync(reportFile, `${lines.join('\n')}\n`, 'utf8');
   for (const line of lines) console.log(line);
-
-  // MongoDB Verifications
-  console.log('\n--- MongoDB Verification ---');
-  const dtInfo = verifyDataType(namespaceName, dataTypeName);
-  if (cleanupEnabled) {
-    if (dtInfo.found) console.error(`DB_FAILURE: Data Type ${namespaceName}|${dataTypeName} still exists after cleanup!`);
-    else console.log('DB_SUCCESS: Data Type cleaned up.');
-
-    const recInfo = verifyRecordDeletion(recordName);
-    if (recInfo.found) console.error(`DB_FAILURE: Record ${recordName} still exists in collection ${recInfo.collection} after cleanup!`);
-    else console.log('DB_SUCCESS: Record cleaned up.');
-  } else {
-    if (!dtInfo.found) console.error(`DB_FAILURE: Data Type ${namespaceName}|${dataTypeName} not found but cleanup is DISABLED!`);
-    else {
-      console.log(`DB_SUCCESS: Data Type exists in ${dtInfo.collection}.`);
-      if (dtInfo.valid) console.log('DB_SUCCESS: Data Type schema is valid.');
-      else console.error('DB_FAILURE: Data Type has NO schema!');
-    }
-
-    const recInfo = verifyRecordDeletion(recordName);
-    if (!recInfo.found) console.error(`DB_FAILURE: Record ${recordName} not found but cleanup is DISABLED!`);
-    else console.log(`DB_SUCCESS: Record found in ${recInfo.collection}.`);
-  }
 } catch (error) {
   failed = true;
   fs.mkdirSync(outputDir, { recursive: true });

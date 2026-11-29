@@ -159,7 +159,8 @@ npm run e2e:contact-flow
 Driver note:
 
 - `CENIT_E2E_DRIVER=pwcli` can fail on large inline `run-code` payloads in some environments.
-- Use `CENIT_E2E_DRIVER=node` if the Playwright CLI driver hits that limit.
+- Use `CENIT_E2E_DRIVER=node` for the full flow including UI cleanup.
+  The Playwright CLI driver only supports `CENIT_E2E_CLEANUP=0`.
 
 Default contract:
 
@@ -168,6 +169,10 @@ Default contract:
 - Record: `John Contact E2E`
 - Cleanup enabled by default (`CENIT_E2E_CLEANUP=1`)
 - Deterministic DB reset enabled by default (`CENIT_E2E_RESET_STACK=1`, `CENIT_E2E_BUILD_STACK=0`)
+
+The browser creates the document type and record and deletes them when cleanup
+is enabled. Read-only MongoDB checks verify persistence and cleanup; a failed
+query fails the test.
 
 Useful overrides:
 
@@ -209,7 +214,8 @@ already-running disposable stack, set `CENIT_E2E_AUTOSTART=0` and pass its
 `COMPOSE_PROJECT_NAME` (or `CENIT_E2E_SERVER_CONTAINER` for DB verification).
 The default local URLs are `http://localhost:3002` for UI and
 `http://localhost:3000` for Cenit. The wrapper refuses non-local endpoints.
-`CENIT_E2E_API_PRECHECK=1` also runs the separate backend API journey.
+The contact and integration journeys do not run backend API prechecks.
+Run the API-only journeys separately from the Cenit repository.
 
 Screenshots, a video, the Playwright trace, and loaded UI module paths
 are stored in a timestamped journey subdirectory.

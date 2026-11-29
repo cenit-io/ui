@@ -2,10 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';
-import { dockerTargets } from './lib/docker_targets.mjs';
+import { verifyJourneyDatabase } from './lib/verify_journey_db.mjs';
 
 const ui = new URL(process.env.CENIT_UI_URL || 'http://localhost:3002');
 const api = new URL(process.env.CENIT_SERVER_URL || 'http://localhost:3000');
@@ -183,15 +182,12 @@ async function removeItem(group, collection, name) {
     await main.getByText('Done!', { exact: true }).waitFor();
 }
 
-async function verifyDatabase(shouldBeClean) {
-    const query = await fs.readFile(new URL('./verify_journey_mongo.rb', import.meta.url), 'utf8');
-    const result = execFileSync('docker', [
-        'exec', '-i', dockerTargets().server, 'bundle', 'exec', 'ruby', '-',
-        step1Only ? 'data_type' : 'integration', shouldBeClean ? '1' : '0',
+function verifyDatabase(shouldBeClean) {
+    verifyJourneyDatabase(
+        step1Only ? 'data_type' : 'integration', shouldBeClean,
         namespace, type, record, template, flow, webhook,
         receipt.flowId || '', receipt.taskId || '', receipt.executionId || '', receipt.recordId || ''
-    ], { input: query, encoding: 'utf8', timeout: 20000 });
-    console.log(result.trim());
+    );
 }
 
 async function runJourney() {
@@ -281,11 +277,11 @@ try {
     await login();
     await runJourney();
     stage = 'database-verification';
-    await verifyDatabase(false);
+    verifyDatabase(false);
     if (cleanup) {
         stage = 'cleanup';
         for (const item of created.reverse()) await removeItem(...item);
-        await verifyDatabase(true);
+        verifyDatabase(true);
     }
     console.log('UI-only integration journey passed.');
 } catch (error) {

@@ -53,9 +53,5 @@ wait_http() {
 
 wait_http "$CENIT_SERVER_URL/users/sign_in"
 wait_http "$CENIT_UI_URL"
-if [[ "${CENIT_E2E_API_PRECHECK:-0}" == "1" ]]; then
-  precheck="${CENIT_API_INTEGRATION_JOURNEY_SCRIPT:-$CENIT_ROOT/scripts/e2e/cenit_api_integration_journey.sh}"
-  "$precheck"
-fi
 
 node "$ROOT_DIR/scripts/e2e/cenit_ui_integration_journey_playwright.mjs"
