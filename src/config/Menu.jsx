@@ -21,6 +21,7 @@ import FileTypesIcon from "../icons/FileTypesIcon";
 import DocumentTypesIcon from "../icons/DocumentTypesIcon";
 import MonitorIcon from "../icons/MonitorIcon";
 import CollectionIcon from "../icons/CollectionIcon";
+import SharedCollectionIcon from "../icons/SharedCollectionIcon";
 import IntegrationIcon from "../icons/IntegrationIcon";
 import SecurityIcon from "../icons/SecurityIcon";
 import ComputeIcon from "../icons/ComputeIcon";
@@ -192,6 +193,15 @@ export default {
             name: 'Collection'
           },
           icon: <CollectionIcon component="svg" />
+        },
+        {
+          type: DataTypeSubject.type,
+          title: 'Shared Collections',
+          $ref: {
+            namespace: 'Setup',
+            name: 'CrossSharedCollection'
+          },
+          icon: <SharedCollectionIcon component="svg" />
         }
       ]
     },

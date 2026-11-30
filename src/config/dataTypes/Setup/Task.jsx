@@ -122,12 +122,20 @@ export const TasksHierarchy = [
     "name": "PullImport"
   },
   {
+    "namespace": "Setup",
+    "name": "SharedCollectionPull"
+  },
+  {
     "namespace": "",
     "name": "ScriptExecution"
   },
   {
     "namespace": "Setup",
     "name": "AlgorithmExecution"
+  },
+  {
+    "namespace": "Setup",
+    "name": "CollectionSharing"
   },
   {
     "namespace": "Setup",
@@ -175,7 +183,15 @@ export const TasksHierarchy = [
   },
   {
     "namespace": "Setup",
+    "name": "Push"
+  },
+  {
+    "namespace": "Setup",
     "name": "SchemasImport"
+  },
+  {
+    "namespace": "Setup",
+    "name": "SharedCollectionReinstall"
   },
   {
     "namespace": "Setup",
