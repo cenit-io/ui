@@ -2,6 +2,7 @@ import React from 'react';
 import CollectionFilledIcon from "../../../icons/CollectionFilledIcon";
 
 import '../../../actions/ExportCollection';
+import '../../../actions/Share';
 import RefManyControl from "../../../components/RefManyControl";
 import CollectionsView from "../../../components/CollectionsView";
 
