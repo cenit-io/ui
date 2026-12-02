@@ -12,6 +12,7 @@ export default ActionRegistry.register(Records, {
   kind: ActionKind.member,
   icon: ListIcon,
   title: 'Records',
+  readOnly: true,
   arity: 1,
   onlyFor: [
     { namespace: 'Setup', name: 'JsonDataType' },

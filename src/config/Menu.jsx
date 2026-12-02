@@ -362,6 +362,15 @@ export default {
         },
         {
           type: DataTypeSubject.type,
+          title: 'Flow Record Results',
+          $ref: {
+            namespace: 'Setup',
+            name: 'FlowRecordResult'
+          },
+          icon: <FlowsIcon component="svg" />
+        },
+        {
+          type: DataTypeSubject.type,
           title: 'Tasks',
           $ref: {
             namespace: 'Setup',

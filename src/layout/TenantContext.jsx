@@ -11,8 +11,17 @@ import session from "../util/session";
 
 const TC = React.createContext({});
 
+const getTenant = id => API.get('setup', 'account', id, {
+  headers: { 'X-Template-Options': JSON.stringify({ viewport: '{id name read_only}' }) }
+});
+
 export function useTenantContext() {
   return useContext(TC);
+}
+
+export function useTenantReadOnly() {
+  const [state] = useTenantContext();
+  return state.tenant?.id !== state.permissionsTenantId || state.tenant?.read_only === true;
 }
 
 export default function TenantContext({ children }) {
@@ -44,12 +53,13 @@ export default function TenantContext({ children }) {
     let subscription;
     setState({ loading: true });
     if (tenant) {
-      subscription = API.get('setup', 'account', tenant.id).pipe(
+      subscription = getTenant(tenant.id).pipe(
         catchError(() => of(null))
       ).subscribe(remote => {
-        if (remote?.id !== tenant.id) remote = tenant;
+        const permissionsTenantId = remote?.id === tenant.id && typeof remote.read_only === 'boolean' ? tenant.id : null;
+        if (permissionsTenantId === null) remote = tenant;
         session.xTenantId = tenant.id;
-        setState({ tenant: remote, loading: false });
+        setState({ tenant: remote, permissionsTenantId, loading: false });
         ConfigService.update({ tenant_id: remote.id });
         EmbeddedAppService.refreshAll();
       });
@@ -58,7 +68,7 @@ export default function TenantContext({ children }) {
         API.get('setup', 'user', 'me'),
         defer(() => {
           const tenantId = session.xTenantId;
-          if (tenantId) return API.get('setup', 'account', tenantId);
+          if (tenantId) return getTenant(tenantId);
           return of(null);
         })
       ).subscribe(([user, tenant]) => {

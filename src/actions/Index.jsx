@@ -498,5 +498,6 @@ export default ActionRegistry.register(Index, {
   bulkable: true,
   icon: ListIcon,
   title: 'List',
+  readOnly: true,
   key: 'index'
 });
