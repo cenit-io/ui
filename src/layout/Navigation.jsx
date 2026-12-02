@@ -340,7 +340,7 @@ export default function Navigation({ xs, onToggle }) {
               '&:hover': { bgcolor: 'action.hover' },
             }}>
               <img src={brandLogoUrl()} alt="" width="25" height="14" />
-              {open && <Typography sx={{ fontSize: 16, fontWeight: 750, letterSpacing: '-0.035em', whiteSpace: 'nowrap' }}>Cenit IO</Typography>}
+              {open && <Typography sx={{ fontSize: 16, fontWeight: 750, letterSpacing: '-0.035em', whiteSpace: 'nowrap' }}>Cenit</Typography>}
             </ButtonBase>
           </Tooltip>
           {!xs && open && (
