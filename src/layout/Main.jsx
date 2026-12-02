@@ -1,9 +1,8 @@
 import React, { useEffect } from 'react';
-import { Box, useMediaQuery, StyledEngineProvider, CssBaseline } from "@mui/material";
+import { Box, useMediaQuery } from "@mui/material";
 import AppBar, { appBarHeight } from './AppBar';
-import Navigation, { navigationWidth } from "./Navigation";
-import { ThemeProvider, useTheme } from '@mui/material/styles';
-import theme from '../theme/theme';
+import Navigation, { collapsedNavigationWidth, navigationWidth } from "./Navigation";
+import { useTheme } from '@mui/material/styles';
 import Drawer from "../components/Drawer";
 import Tabs from "./Tabs";
 import ConfigService from "../services/ConfigService";
@@ -19,8 +18,7 @@ function MainLayout() {
   const currentTheme = useTheme();
   const xs = useMediaQuery(currentTheme.breakpoints.down('sm'));
 
-  const { docked } = mainContextState;
-  const setDocked = docked => setMainContextState({ docked });
+  const { docked, mobileNavigationOpen } = mainContextState;
 
   useEffect(() => {
     const subscription = NavSubject.pipe(
@@ -61,8 +59,13 @@ function MainLayout() {
   }
 
   const switchNavigation = () => {
+    if (xs) {
+      setMainContextState({ mobileNavigationOpen: !mobileNavigationOpen });
+      return;
+    }
+
     localStorage.set('docked', String(!docked));
-    setDocked(!docked);
+    setMainContextState({ docked: !docked });
   };
 
   let navigationUI = <Navigation key={navKey}
@@ -71,13 +74,13 @@ function MainLayout() {
 
   if (xs) {
     navigationUI = (
-      <Drawer onClose={switchNavigation}>
+      <Drawer open={Boolean(mobileNavigationOpen)} onClose={switchNavigation}>
         {navigationUI}
       </Drawer>
     );
   }
 
-  const navWidth = xs ? 0 : (docked ? navigationWidth(currentTheme) : `calc(${currentTheme.spacing(10)} + 5px)`);
+  const navWidth = xs ? 0 : (docked ? navigationWidth(currentTheme) : collapsedNavigationWidth(currentTheme));
   const tabsWidth = navWidth ? `100vw - ${navWidth}` : '100vw';
 
   return (
@@ -86,15 +89,16 @@ function MainLayout() {
         sx={{
           position: 'relative',
           display: 'flex',
-          height: `calc(100vh - ${appBarHeight(currentTheme)})`,
+          height: `calc(100dvh - ${appBarHeight(currentTheme)})`,
           mt: appBarHeight(currentTheme),
         }}>
         <Box
           sx={{
             flexGrow: 1,
             order: 1,
+            minWidth: 0,
             width: `calc(${tabsWidth})`,
-            ...(xs || docked ? {} : { ml: `calc(${currentTheme.spacing(10)} + 5px)` }),
+            ...(xs || docked ? {} : { ml: collapsedNavigationWidth(currentTheme) }),
           }}>
           <Tabs docked={docked}
             width={tabsWidth} />
@@ -103,22 +107,17 @@ function MainLayout() {
           navigationUI
         }
       </Box>
-      <AppBar onToggle={switchNavigation} />
+      <AppBar onToggle={switchNavigation} navWidth={navWidth} />
     </Box>
   );
 }
 
 export default function Main() {
   return (
-    <StyledEngineProvider injectFirst>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <MainContext>
-          <TenantContext>
-            <MainLayout />
-          </TenantContext>
-        </MainContext>
-      </ThemeProvider>
-    </StyledEngineProvider>
+    <MainContext>
+      <TenantContext>
+        <MainLayout />
+      </TenantContext>
+    </MainContext>
   );
 }

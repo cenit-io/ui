@@ -8,13 +8,14 @@ import {
   IconButton,
   Paper,
   Toolbar,
+  Tooltip,
+  Typography,
   useMediaQuery,
 } from "@mui/material";
-import HomeIcon from '@mui/icons-material/Home';
-import { alpha, useTheme } from '@mui/material/styles';
+import WorkspacesOutlined from '@mui/icons-material/WorkspacesOutlined';
+import { useTheme } from '@mui/material/styles';
 import TenantSelector from "../components/TenantSelector";
 import UserCard from "../components/UserCard";
-import ConfigService from "../services/ConfigService";
 import { DataTypeSubject, MenuSubject, TabsSubject } from "../services/subject";
 import Search from "../components/Search";
 import MenuIcon from "../icons/MenuIcon";
@@ -37,7 +38,7 @@ export const appBarHeight = theme => theme.spacing(8);
 
 export const DataTypeSelector = { namespace: 'Setup', name: 'DataType' };
 
-export default function ({ onToggle }) {
+export default function ({ onToggle, navWidth }) {
 
   const [state, setState] = useSpreadState();
 
@@ -50,16 +51,14 @@ export default function ({ onToggle }) {
   const theme = useTheme();
   const smUp = useMediaQuery(theme.breakpoints.up('sm'));
 
-  const { open, tenantDataType, notificationDataType, taskDataType } = state;
+  const { open, notificationDataType, taskDataType } = state;
 
   useEffect(() => {
     const subscription = zzip(
-      DataType.find({ namespace: '', name: 'Account' }),
       DataType.find({ namespace: 'Setup', name: 'SystemNotification' }),
       DataType.find({ namespace: 'Setup', name: 'Task' })
     ).subscribe(
-      ([tenantDataType, notificationDataType, taskDataType]) => setState({
-        tenantDataType,
+      ([notificationDataType, taskDataType]) => setState({
         notificationDataType,
         taskDataType
       })
@@ -94,19 +93,9 @@ export default function ({ onToggle }) {
     }
   };
 
-  const handleDataTypeSelected = ({ id }) => openDataTypeTab(id);
-
   const handlePickNotifications = () => openDataTypeTab(notificationDataType?.id);
 
   const handlePickTasks = () => openDataTypeTab(taskDataType?.id);
-
-  const handlePickTenants = () => openDataTypeTab(tenantDataType?.id);
-
-  const handleTenantSelected = ({ id }) => {
-    if (ConfigService.state().tenant_id !== id) {
-      ConfigService.update({ tenant_id: id });
-    }
-  };
 
   const handleQuickAccess = () => TabsSubject.next({
     key: MenuSubject.instance().key
@@ -123,7 +112,7 @@ export default function ({ onToggle }) {
         width: 'max-content',
         borderRadius: 1.5,
         background: currentTheme.palette.background.paper,
-        border: `1px solid ${alpha(currentTheme.palette.primary.dark, 0.12)}`,
+        border: `1px solid ${currentTheme.palette.divider}`,
         boxShadow: currentTheme.shadows[5],
       })}>
         <UserCard idToken={idToken} onClose={handleClose} />
@@ -146,106 +135,55 @@ export default function ({ onToggle }) {
     : undefined;
   const avatar = smUp && (
     <Box sx={{ position: 'relative' }}>
-      <IconButton onClick={handleClick} size="large" sx={{ color: theme.palette.common.white }}>
-        <Badge badgeContent={userNotification}>
-          <Avatar alt={idToken.name}
-            src={idToken.picture}
-            sx={{ border: `2px solid ${alpha(theme.palette.secondary.light, 0.4)}` }} />
-        </Badge>
-      </IconButton>
+      <Tooltip title="Account">
+        <IconButton onClick={handleClick} aria-label="Account" aria-expanded={Boolean(open)} sx={{ p: 0.5 }}>
+          <Badge badgeContent={userNotification}>
+            <Avatar alt={idToken.name}
+              src={idToken.picture}
+              sx={{ width: 30, height: 30, bgcolor: 'secondary.light', color: 'secondary.dark', fontSize: 14 }} />
+          </Badge>
+        </IconButton>
+      </Tooltip>
       {menu}
     </Box>
   );
 
-  const dataTypeSearch = smUp && (
-    <Search dataTypeSelector={DataTypeSelector}
-      onSelect={({ record }) => handleDataTypeSelected(record)}
-      disabled={loading} />
-  );
-
-  const tenantSearch = (
-    <Search searchIcon={<HomeIcon />}
-      selectorComponent={TenantSelector}
-      onSelect={handleTenantSelected}
-      disabled={loading} />
-  );
-
-  const brandLogo = !smUp &&
-    <Box
-      onClick={handleQuickAccess}
-      sx={{
-        transition: "background-color 160ms ease",
-        borderRadius: "50px",
-        cursor: "pointer",
-        px: 0.6,
-        py: 0.2,
-        order: -1,
-        "&:hover": {
-          backgroundColor: alpha(theme.palette.common.white, 0.12),
-        },
-      }}>
-      <img src={brandLogoUrl()} width="40px" alt=""
-        style={{ display: 'block' }} />
-    </Box>
-
-  const taskMenu = (
-    <IconButton
-      color="inherit"
-      disabled={loading}
-      onClick={handlePickTasks}
-      sx={{
-        p: "6px",
-        order: smUp ? -1 : 1,
-        color: theme.palette.common.white,
-        '&:hover': { backgroundColor: alpha(theme.palette.common.white, 0.12) },
-      }}
-      size="large">
-      <TaskMenuIcon />
-    </IconButton>
-  );
-
-  const notifications = (
-    <IconButton
-      color="inherit"
-      disabled={loading}
-      onClick={handlePickNotifications}
-      sx={{
-        p: "6px",
-        order: smUp ? -1 : 1,
-        color: theme.palette.common.white,
-        '&:hover': { backgroundColor: alpha(theme.palette.common.white, 0.12) },
-      }}
-      size="large">
-      <NotificationsIcon />
-    </IconButton>
-  );
-
   return (
-    <AppBar position="absolute" sx={{ backdropFilter: "saturate(145%) blur(6px)" }}>
-      <Toolbar sx={{ minHeight: appBarHeight(theme), px: { xs: 1, sm: 2 }, gap: 0.5 }}>
-        {brandLogo}
+    <AppBar position="absolute" sx={{ left: navWidth, width: 'auto', borderBottom: 1, borderColor: 'divider' }}>
+      <Toolbar disableGutters sx={{ minHeight: appBarHeight(theme), px: { xs: 1.25, sm: 2.5 }, gap: { xs: 0.25, sm: 1 } }}>
+        {smUp ? (
+          <Typography variant="subtitle2" color="text.secondary" sx={{ mr: 'auto' }}>
+            Integration console
+          </Typography>
+        ) : (
+          <IconButton aria-label="Quick Access" onClick={handleQuickAccess} sx={{ flexShrink: 0 }}>
+            <img src={brandLogoUrl()} width="26" height="14" alt="" />
+          </IconButton>
+        )}
+
+        <Search inputLabel="Switch workspace" placeholder="Switch workspace…" searchIcon={<WorkspacesOutlined fontSize="small" />}
+          selectorComponent={TenantSelector}
+          disabled={loading} />
+        <Tooltip title="Notifications">
+          <span>
+            <IconButton aria-label="Notifications" disabled={loading} onClick={handlePickNotifications}>
+              <NotificationsIcon />
+            </IconButton>
+          </span>
+        </Tooltip>
+        <Tooltip title="Tasks">
+          <span>
+            <IconButton aria-label="Tasks" disabled={loading} onClick={handlePickTasks}>
+              <TaskMenuIcon />
+            </IconButton>
+          </span>
+        </Tooltip>
+        {avatar}
         {!smUp && (
-          <IconButton
-            edge="start"
-            color="inherit"
-            aria-label="Menu"
-            onClick={onToggle}
-            disabled={loading}
-            sx={{
-              order: 2,
-              color: theme.palette.common.white,
-              '&:hover': { backgroundColor: alpha(theme.palette.common.white, 0.12) },
-            }}
-            size="large">
+          <IconButton aria-label="Menu" onClick={onToggle} disabled={loading}>
             <MenuIcon />
           </IconButton>
         )}
-        {/* {dataTypeSearch} */}
-        <Box sx={{ flexGrow: 1 }} />
-        {notifications}
-        {taskMenu}
-        {tenantSearch}
-        {avatar}
       </Toolbar>
     </AppBar>
   );

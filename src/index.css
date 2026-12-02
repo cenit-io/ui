@@ -1,11 +1,10 @@
 body {
   margin: 0;
-  font-family: 'Manrope', 'Segoe UI', 'Helvetica Neue',
-  sans-serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: radial-gradient(circle at top right, #e0f2fe 0%, #f1f5f9 38%, #f8fafc 100%);
-  color: #0f172a;
+  background: #f5f7f6;
+  color: #191e1b;
 }
 
 code {
@@ -14,7 +13,23 @@ code {
 }
 
 a {
-  color: #0369a1;
+  color: #137253;
+}
+
+.session-loading {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: #137253;
+}
+
+.session-loading p {
+  margin: 0;
+  color: #59635e;
+  font-size: 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {
