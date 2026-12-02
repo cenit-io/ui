@@ -1,13 +1,13 @@
 import { alpha, createTheme, type Shadows } from '@mui/material/styles';
 
-const ink = '#191e1b';
-const muted = '#59635e';
-const accent = '#137253';
-const line = '#e0e5e2';
-const canvas = '#f5f7f6';
+const ink = '#171717';
+const muted = '#525252';
+const accent = '#404040';
+const line = '#e5e5e5';
+const canvas = '#f7f7f7';
 const paper = '#ffffff';
-const smallShadow = '0 1px 2px rgba(23, 40, 31, 0.06)';
-const floatShadow = '0 12px 32px rgba(23, 40, 31, 0.12), 0 2px 6px rgba(23, 40, 31, 0.06)';
+const smallShadow = '0 1px 2px rgba(0, 0, 0, 0.06)';
+const floatShadow = '0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06)';
 const base = createTheme();
 
 const shadows: Shadows = [...base.shadows];
@@ -18,17 +18,17 @@ for (let elevation = 2; elevation < shadows.length; elevation += 1) {
 
 const theme = createTheme({
     palette: {
-        primary: { light: '#47544d', main: ink, dark: '#101512', contrastText: paper },
-        secondary: { light: '#c3ead8', main: accent, dark: '#0b513a', contrastText: paper },
+        primary: { light: '#525252', main: ink, dark: '#101010', contrastText: paper },
+        secondary: { light: '#e5e5e5', main: accent, dark: '#262626', contrastText: paper },
         background: { default: canvas, paper },
-        text: { primary: ink, secondary: muted, disabled: '#727e77' },
+        text: { primary: ink, secondary: muted, disabled: '#737373' },
         divider: line,
         action: {
             active: muted,
-            hover: '#f0f3f1',
-            selected: '#eaf4ef',
-            focus: '#e3f1e9',
-            disabledBackground: '#eef0ef',
+            hover: '#f0f0f0',
+            selected: '#ededed',
+            focus: '#e0e0e0',
+            disabledBackground: '#eeeeee',
         },
         success: { main: '#16734f', light: '#dbf4e7', dark: '#0d5338' },
         warning: { main: '#a55312', light: '#fff0d8', dark: '#743606' },
@@ -83,10 +83,10 @@ const theme = createTheme({
             styleOverrides: {
                 root: {
                     backgroundColor: paper,
-                    '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#aab8b0' },
+                    '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#a3a3a3' },
                     '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: accent },
                 },
-                notchedOutline: { borderColor: '#d5ddd8' },
+                notchedOutline: { borderColor: '#d4d4d4' },
             },
         },
         MuiInputLabel: {
@@ -118,7 +118,7 @@ const theme = createTheme({
         },
         MuiTableRow: {
             styleOverrides: {
-                root: { '&.MuiTableRow-hover:hover': { backgroundColor: '#f3f7f5' } },
+                root: { '&.MuiTableRow-hover:hover': { backgroundColor: '#f5f5f5' } },
             },
         },
         MuiDialog: {
