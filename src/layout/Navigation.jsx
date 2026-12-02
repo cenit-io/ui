@@ -339,7 +339,7 @@ export default function Navigation({ xs, onToggle }) {
               gap: 1.25, minHeight: 36, px: 0.875, borderRadius: 1,
               '&:hover': { bgcolor: 'action.hover' },
             }}>
-              <img src={brandLogoUrl()} alt="" width="25" height="14" />
+              <img src={brandLogoUrl()} alt="" width="25" height="15" />
               {open && <Typography sx={{ fontSize: 16, fontWeight: 750, letterSpacing: '-0.035em', whiteSpace: 'nowrap' }}>Cenit</Typography>}
             </ButtonBase>
           </Tooltip>

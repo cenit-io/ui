@@ -157,7 +157,7 @@ export default function ({ onToggle, navWidth }) {
           </Typography>
         ) : (
           <IconButton aria-label="Quick Access" onClick={handleQuickAccess} sx={{ flexShrink: 0 }}>
-            <img src={brandLogoUrl()} width="26" height="14" alt="" />
+            <img src={brandLogoUrl()} width="26" height="16" alt="" />
           </IconButton>
         )}
 
