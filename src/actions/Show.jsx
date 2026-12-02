@@ -8,6 +8,7 @@ import FormEditor from "../components/FormEditor";
 import { useSpreadState } from "../common/hooks";
 import { useContainerContext } from './ContainerContext';
 import Edit from "./Edit";
+import { useTenantReadOnly } from '../layout/TenantContext';
 
 const Show = ({ docked, dataType, record, onSubjectPicked, height }) => {
   const [state, setState] = useSpreadState({
@@ -18,6 +19,7 @@ const Show = ({ docked, dataType, record, onSubjectPicked, height }) => {
   const [, setContainerState] = containerContext;
 
   const { config } = state;
+  const readOnly = useTenantReadOnly();
 
   const jsonProjection = ({ id }) => dataType.get(id);
 
@@ -33,7 +35,7 @@ const Show = ({ docked, dataType, record, onSubjectPicked, height }) => {
     return () => subscription.unsubscribe();
   }, [dataType]);
 
-  const submitable = config && (!config.crud || config.crud.indexOf('update') !== -1);
+  const submitable = !readOnly && config && (!config.crud || config.crud.includes('update'));
 
   let editButton;
   if (submitable) {
@@ -72,6 +74,7 @@ export default ActionRegistry.register(Show, {
   kind: ActionKind.member,
   icon: ShowIcon,
   title: 'Show',
+  readOnly: true,
   arity: 1,
   key: 'show'
 });

@@ -5,6 +5,7 @@ import FormEditor from "../components/FormEditor";
 import { useSpreadState } from "../common/hooks";
 import { useContainerContext } from './ContainerContext';
 import Show from "./Show";
+import { useTenantReadOnly } from '../layout/TenantContext';
 
 const Edit = ({ docked, dataType, record, onSubjectPicked, onUpdate, height }) => {
   const [state, setState] = useSpreadState();
@@ -13,10 +14,12 @@ const Edit = ({ docked, dataType, record, onSubjectPicked, onUpdate, height }) =
   const [, setContainerState] = containerContext;
 
   const { config } = state;
+  const readOnly = useTenantReadOnly();
 
   useEffect(() => {
-    setContainerState({ breadcrumbActionName: "Edit" });
-  }, []);
+    if (readOnly) setContainerState({ actionKey: Show.key });
+    else setContainerState({ breadcrumbActionName: "Edit" });
+  }, [readOnly]);
 
   useEffect(() => {
     const subscription = dataType.config().subscribe(
@@ -26,7 +29,9 @@ const Edit = ({ docked, dataType, record, onSubjectPicked, onUpdate, height }) =
     return () => subscription.unsubscribe();
   }, [dataType]);
 
-  const submitable = config && (!config.crud || config.crud.indexOf('update') !== -1);
+  if (readOnly) return null;
+
+  const submitable = config && (!config.crud || config.crud.includes('update'));
 
   return (
     <div className="relative">

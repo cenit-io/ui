@@ -12,6 +12,7 @@ import MenuItem from "@mui/material/MenuItem";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import Menu from "@mui/material/Menu";
 import Index from './Index';
+import { useTenantReadOnly } from '../layout/TenantContext';
 
 function match(target, criteria) {
   const keys = Object.keys(criteria);
@@ -34,6 +35,7 @@ function ActionPicker(
   });
 
   const theme = useTheme();
+  const readOnly = useTenantReadOnly();
 
   const { actions, width, moreEl, config } = state;
 
@@ -77,6 +79,7 @@ function ActionPicker(
           )
         ).forEach(
           action => {
+            if (readOnly && !action.readOnly) return;
             if (
               (arity === 1 || !action.bulkable || !action.bulkableExceptions || !action.bulkableExceptions.find(
                 criteria => match(dataType, criteria)
@@ -105,7 +108,7 @@ function ActionPicker(
     } else {
       setState({ actions: [] });
     }
-  }, [dataType, arity, kind, selectedItems, record, customSelectedItems, customRecord]);
+  }, [dataType, arity, kind, selectedItems, record, customSelectedItems, customRecord, readOnly]);
 
   useResizeObserver(frame, entry => setState({ width: Math.floor(entry.contentRect.width) }));
 
