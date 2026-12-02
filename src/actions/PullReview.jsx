@@ -274,7 +274,7 @@ function PullState() {
 
 function PullForm({ docked, onSubjectPicked, height }) {
   const [containerState, setContainerState] = useContainerContext();
-  const { pull_data, record } = containerState;
+  const { pull_data, record, dataType } = containerState;
   const value = useMemo(() => new FormRootValue({}), []);
   const formDataType = useMemo(() => DataType.from({
     name: 'Pull Review',
@@ -282,8 +282,9 @@ function PullForm({ docked, onSubjectPicked, height }) {
     [Config]: { fields: { state: { control: PullState } } }
   }), []);
 
+  const model = dataType.name === 'SharedCollectionPull' ? 'shared_collection_pull' : 'pull_import';
   const handleFormSubmit = () =>
-    API.post('setup', 'pull_import', record.id, 'digest', 'pull', {}).pipe(
+    API.post('setup', model, record.id, 'digest', 'pull', {}).pipe(
       tap(() => setContainerState({ dirty: true }))
     );
 
@@ -328,5 +329,8 @@ export default ActionRegistry.register(PullReview, {
   icon: ReviewIcon,
   arity: 1,
   title: 'Review',
-  onlyFor: [{ namespace: 'Setup', name: 'PullImport' }]
+  onlyFor: [
+    { namespace: 'Setup', name: 'PullImport' },
+    { namespace: 'Setup', name: 'SharedCollectionPull' }
+  ]
 });

@@ -202,6 +202,9 @@ npx playwright install chromium
 CENIT_E2E_REQUIRE_BUNDLE=1 npm run e2e:integration-journey
 ```
 
+The workspace regression can be run independently with `npm run e2e:workspace-regression`
+after installing the Playwright package and Chromium as for the full E2E runner.
+
 The journey creates a document type, a Liquid template, a resource path, a
 flow, and a record through the UI. It sends the selected record to the flow,
 waits for the execution monitor to report completion, and verifies the record

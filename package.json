@@ -50,6 +50,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
+    "e2e:workspace-regression": "node --test scripts/e2e/lib/workspace_gate.playwright.mjs",
     "e2e:login": "scripts/e2e/cenit_ui_login.sh",
     "e2e:contact-flow": "scripts/e2e/cenit_ui_contact_flow.sh",
     "e2e:user-journey": "scripts/e2e/cenit_ui_user_journey.sh",

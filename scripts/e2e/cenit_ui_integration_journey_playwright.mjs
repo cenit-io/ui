@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';
+import { workspaceGate } from './lib/workspace_gate.mjs';
 import { verifyJourneyDatabase } from './lib/verify_journey_db.mjs';
 
 const ui = new URL(process.env.CENIT_UI_URL || 'http://localhost:3002');
@@ -22,9 +23,11 @@ const context = await browser.newContext({
 await context.tracing.start({ screenshots: true, snapshots: true });
 const page = await context.newPage();
 page.setDefaultTimeout(10000);
-const main = page.locator('div[data-swipeable="true"][aria-hidden="false"]');
+const workspace = workspaceGate(page);
+let main = workspace.active;
 const namespace = process.env.CENIT_E2E_JOURNEY_NAMESPACE || 'E2E_INTEGRATION';
 const type = `${process.env.CENIT_E2E_JOURNEY_DATATYPE_NAME || 'Lead'}_${suffix}`;
+const escapedType = type.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const template = `${process.env.CENIT_E2E_JOURNEY_TEMPLATE_NAME || 'Lead_to_CRM'}_${suffix}`;
 const webhook = `${process.env.CENIT_E2E_JOURNEY_WEBHOOK_NAME || 'LeadWebhook'}_${suffix}`;
 const flow = `${process.env.CENIT_E2E_JOURNEY_FLOW_NAME || 'Export_Leads'}_${suffix}`;
@@ -85,12 +88,12 @@ async function menu(group, item) {
     if (!await panel.evaluate(element => element.classList.contains('MuiCollapse-entered'))) await root.click();
     await navItem(item, panel).click();
     const headings = {
-        'Document Types': /(?:^| \| )(Document Types|MY CUSTOM TITLES)(?: \||$)/i,
-        Templates: /(?:^| \| )Templates?(?: \||$)/i,
-        'Resource Paths': /(?:^| \| )Resource Paths?(?: \||$)/i,
-        Flows: /(?:^| \| )Flows?(?: \||$)/i
+        'Document Types': /^Data\s*\|\s*(Document Types|MY CUSTOM TITLES)(?:\s*\||\s*$)/i,
+        Templates: /^Transformations\s*\|\s*Templates?(?:\s*\||\s*$)/i,
+        'Resource Paths': /^Gateway\s*\|\s*Resource Paths?(?:\s*\||\s*$)/i,
+        Flows: /^Workflow\s*\|\s*Flows?(?:\s*\||\s*$)/i
     };
-    await main.getByRole('heading', { name: headings[item] }).first().waitFor();
+    main = await workspace.activate(item === 'Document Types' ? /^(Document Types|MY CUSTOM TITLES)$/i : item, headings[item]);
     console.log('Opened menu: ' + group + ' > ' + item);
 }
 async function action(title, icon) {
@@ -161,13 +164,19 @@ async function pickReference(label, search) {
 }
 async function selectRow(name) {
     const row = main.locator('tr').filter({ has: visibleText(name) });
+    await row.waitFor({ timeout: 20000 });
     const checkbox = row.getByRole('checkbox');
-    if (!(await checkbox.isChecked())) await checkbox.check();
+    await checkbox.check();
 }
 
 async function removeItem(group, collection, name) {
-    if (group) await menu(group, collection);
-    if (!await main.locator('tr').filter({ has: visibleText(name) }).isVisible()) await action('List');
+    for (let attempt = 0; attempt < 2; attempt++) {
+        if (group) await menu(group, collection);
+        const row = main.locator('tr').filter({ has: visibleText(name) });
+        if (!await row.isVisible()) await action('List');
+        if (await row.waitFor({ timeout: 4000 }).then(() => true, () => false)) break;
+        if (!group || attempt === 1) throw new Error(`Could not find "${name}" in the active ${collection} list`);
+    }
     await selectRow(name);
     await action('Delete', 'DeleteIcon');
     const confirm = main.getByPlaceholder('permanently delete');
@@ -239,6 +248,7 @@ async function runJourney() {
     await action('List');
     await selectRow(type);
     await action('Records', 'ListIcon');
+    main = await workspace.activate(new RegExp(`^${escapedType}s?$`, 'i'), new RegExp(`^${escapedType}s?(?:\\s*\\||\\s*$)`, 'i'));
     await action('New', 'AddIcon');
     await input('Name').fill(record);
     await save('record');
