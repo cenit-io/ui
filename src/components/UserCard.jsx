@@ -1,4 +1,4 @@
-import { Avatar, Box, CircularProgress, ListItem, ListItemText, Typography, useTheme } from "@mui/material";
+import { Avatar, Box, CircularProgress, ListItemButton, ListItemText, Typography, useTheme } from "@mui/material";
 import SudoIcon from '@mui/icons-material/SupervisorAccountTwoTone';
 import React, { useEffect, useState } from "react";
 import { logout, appRequest, getAccess } from "../services/AuthorizationService";
@@ -56,8 +56,10 @@ const UserCard = ({ idToken, onClose }) => {
   const avatar = <Avatar alt={idToken.name}
     src={idToken.picture}
     sx={{
-      width: theme.spacing(8),
-      height: theme.spacing(8),
+      width: 48,
+      height: 48,
+      bgcolor: 'secondary.light',
+      color: 'secondary.dark',
     }}
     component="div" />;
 
@@ -86,7 +88,7 @@ const UserCard = ({ idToken, onClose }) => {
     const superEnabled = user.super_admin_enabled;
     const action = superEnabled ? 'Disable' : 'Enable';
     sudoControl = (
-      <ListItem button onClick={handleSwitchSudo} component="li">
+      <ListItemButton type="button" onClick={handleSwitchSudo} component="button" sx={{ width: '100%' }}>
         <ListItemIcon
           sx={{
             color: superEnabled ? theme.palette.success.main : theme.palette.warning.main
@@ -94,7 +96,7 @@ const UserCard = ({ idToken, onClose }) => {
           <SudoIcon component="svg" />
         </ListItemIcon>
         <ListItemText primary={`${action} super user`} />
-      </ListItem>
+      </ListItemButton>
     );
   }
 
@@ -127,14 +129,14 @@ const UserCard = ({ idToken, onClose }) => {
       }
     }
     passwordControl = (
-      <ListItem button onClick={setupPassword}
+      <ListItemButton type="button" onClick={setupPassword}
         disabled={settingPassword === SETTING_PASSWORD}
-        component="li">
+        component="button" sx={{ width: '100%' }}>
         <ListItemIcon>
           {icon}
         </ListItemIcon>
         <ListItemText primary={text} />
-      </ListItem>
+      </ListItemButton>
     );
   }
 
@@ -142,12 +144,13 @@ const UserCard = ({ idToken, onClose }) => {
     <Box
       className="flex column"
       sx={{
-        borderBottom: `solid 2px ${theme.palette.primary.light}`,
+        borderBottom: 1,
+        borderColor: 'divider',
         position: 'sticky',
         top: 0,
-        zIndex: 1500,
-        background: theme.palette.common.white,
-        minWidth: theme.spacing(26)
+        zIndex: 1,
+        backgroundColor: 'background.paper',
+        minWidth: 240,
       }}>
       <Box>
         <Box
@@ -168,21 +171,21 @@ const UserCard = ({ idToken, onClose }) => {
           </Typography>
         </div>
       </Box>
-      <List component="ul">
+      <List component="div" sx={{ p: 0.75, mt: 0.5 }}>
         {sudoControl}
         {passwordControl}
-        <ListItem button onClick={showCurrentTenant} component="li">
+        <ListItemButton type="button" onClick={showCurrentTenant} component="button" sx={{ width: '100%' }}>
           <ListItemIcon>
             <ApartmentIcon component="svg" />
           </ListItemIcon>
           <ListItemText primary="Current tenant" />
-        </ListItem>
-        <ListItem button onClick={handleLogout} component="li">
+        </ListItemButton>
+        <ListItemButton type="button" onClick={handleLogout} component="button" sx={{ width: '100%' }}>
           <ListItemIcon>
             <LogoutIcon component="svg" />
           </ListItemIcon>
           <ListItemText primary="Logout" />
-        </ListItem>
+        </ListItemButton>
       </List>
       <Snackbar open={settingPassword === SETTING_PASSWORD_OK}
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>

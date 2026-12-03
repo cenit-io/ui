@@ -1,167 +1,148 @@
-import { createTheme } from '@mui/material/styles';
+import { alpha, createTheme, type Shadows } from '@mui/material/styles';
+
+const ink = '#171717';
+const muted = '#525252';
+const accent = '#1d4ed8';
+const line = '#e5e5e5';
+const canvas = '#f7f7f7';
+const paper = '#ffffff';
+const smallShadow = '0 1px 2px rgba(0, 0, 0, 0.06)';
+const floatShadow = '0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06)';
+const base = createTheme();
+
+const shadows: Shadows = [...base.shadows];
+shadows[1] = smallShadow;
+for (let elevation = 2; elevation < shadows.length; elevation += 1) {
+    shadows[elevation] = floatShadow;
+}
 
 const theme = createTheme({
     palette: {
-        primary: {
-            light: '#64748b',
-            main: '#1e293b',
-            dark: '#0f172a',
-            contrastText: '#f8fafc',
+        primary: { light: '#404040', main: '#000000', dark: ink, contrastText: paper },
+        secondary: { light: '#e8f0ff', main: accent, dark: '#1e40af', contrastText: paper },
+        background: { default: canvas, paper },
+        text: { primary: ink, secondary: muted, disabled: '#737373' },
+        divider: line,
+        action: {
+            active: muted,
+            hover: '#f0f0f0',
+            selected: '#ededed',
+            focus: '#e0e0e0',
+            disabledBackground: '#eeeeee',
         },
-        secondary: {
-            light: '#67e8f9',
-            main: '#0891b2',
-            dark: '#155e75',
-            contrastText: '#ecfeff',
-        },
-        background: {
-            default: '#f1f5f9',
-            paper: '#f8fafc',
-        },
-        text: {
-            primary: '#0f172a',
-            secondary: '#334155',
-        },
-        success: {
-            light: '#86efac',
-            main: '#16a34a',
-            dark: '#166534',
-        },
-        warning: {
-            light: '#fde68a',
-            main: '#d97706',
-            dark: '#92400e',
-        },
-        error: {
-            light: '#fda4af',
-            main: '#dc2626',
-            dark: '#991b1b',
-        },
+        success: { main: '#16734f', light: '#dbf4e7', dark: '#0d5338' },
+        warning: { main: '#a55312', light: '#fff0d8', dark: '#743606' },
+        error: { main: '#b33532', light: '#fde7e5', dark: '#8d2624' },
+        info: { main: '#24628b', light: '#e7f1fa', dark: '#184969' },
     },
-    shape: {
-        borderRadius: 10,
-    },
-    shadows: [
-        'none',
-        '0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 1px rgba(15, 23, 42, 0.04)',
-        '0 2px 6px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.05)',
-        '0 4px 10px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.06)',
-        '0 8px 18px rgba(15, 23, 42, 0.09), 0 3px 8px rgba(15, 23, 42, 0.07)',
-        '0 10px 24px rgba(15, 23, 42, 0.1), 0 4px 10px rgba(15, 23, 42, 0.07)',
-        '0 12px 28px rgba(15, 23, 42, 0.11), 0 5px 12px rgba(15, 23, 42, 0.08)',
-        '0 14px 30px rgba(15, 23, 42, 0.12), 0 6px 14px rgba(15, 23, 42, 0.09)',
-        '0 16px 34px rgba(15, 23, 42, 0.13), 0 7px 16px rgba(15, 23, 42, 0.09)',
-        '0 18px 38px rgba(15, 23, 42, 0.14), 0 8px 18px rgba(15, 23, 42, 0.1)',
-        '0 20px 42px rgba(15, 23, 42, 0.15), 0 10px 20px rgba(15, 23, 42, 0.1)',
-        '0 22px 46px rgba(15, 23, 42, 0.16), 0 11px 22px rgba(15, 23, 42, 0.11)',
-        '0 24px 50px rgba(15, 23, 42, 0.17), 0 12px 24px rgba(15, 23, 42, 0.11)',
-        '0 26px 54px rgba(15, 23, 42, 0.18), 0 13px 26px rgba(15, 23, 42, 0.12)',
-        '0 28px 58px rgba(15, 23, 42, 0.19), 0 14px 28px rgba(15, 23, 42, 0.12)',
-        '0 30px 62px rgba(15, 23, 42, 0.2), 0 15px 30px rgba(15, 23, 42, 0.13)',
-        '0 32px 66px rgba(15, 23, 42, 0.21), 0 16px 32px rgba(15, 23, 42, 0.13)',
-        '0 34px 70px rgba(15, 23, 42, 0.22), 0 17px 34px rgba(15, 23, 42, 0.14)',
-        '0 36px 74px rgba(15, 23, 42, 0.23), 0 18px 36px rgba(15, 23, 42, 0.14)',
-        '0 38px 78px rgba(15, 23, 42, 0.24), 0 19px 38px rgba(15, 23, 42, 0.15)',
-        '0 40px 82px rgba(15, 23, 42, 0.25), 0 20px 40px rgba(15, 23, 42, 0.15)',
-        '0 42px 86px rgba(15, 23, 42, 0.26), 0 21px 42px rgba(15, 23, 42, 0.16)',
-        '0 44px 90px rgba(15, 23, 42, 0.27), 0 22px 44px rgba(15, 23, 42, 0.16)',
-        '0 46px 94px rgba(15, 23, 42, 0.28), 0 23px 46px rgba(15, 23, 42, 0.17)',
-        '0 48px 98px rgba(15, 23, 42, 0.29), 0 24px 48px rgba(15, 23, 42, 0.17)',
-    ],
+    shape: { borderRadius: 8 },
+    shadows,
     typography: {
-        fontFamily: [
-            '"Manrope"',
-            '"Segoe UI"',
-            '"Helvetica Neue"',
-            'sans-serif',
-        ].join(','),
-        h5: {
-            fontWeight: 700,
-            letterSpacing: '-0.02em',
-        },
-        button: {
-            fontWeight: 600,
-            letterSpacing: '0.01em',
-            textTransform: 'none',
-        },
+        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        h4: { fontWeight: 720, letterSpacing: '-0.045em' },
+        h5: { fontWeight: 700, letterSpacing: '-0.035em' },
+        h6: { fontSize: '1.125rem', fontWeight: 650, letterSpacing: '-0.025em' },
+        subtitle2: { fontWeight: 650 },
+        button: { fontWeight: 650, textTransform: 'none' },
     },
     components: {
         MuiCssBaseline: {
             styleOverrides: {
-                '*': {
-                    boxSizing: 'border-box',
-                },
-                '*::before, *::after': {
-                    boxSizing: 'border-box',
-                },
-                ':focus-visible': {
-                    outline: '2px solid #0891b2',
-                    outlineOffset: '2px',
-                },
-                body: {
-                    backgroundColor: '#f1f5f9',
-                    color: '#0f172a',
-                },
+                ':focus-visible': { outline: `2px solid ${accent}`, outlineOffset: 2 },
             },
         },
         MuiAppBar: {
+            defaultProps: { elevation: 0 },
             styleOverrides: {
-                root: {
-                    backgroundColor: '#1e293b',
-                    color: '#f8fafc',
-                    boxShadow: '0 3px 12px rgba(15, 23, 42, 0.22)',
-                },
+                root: { background: paper, color: ink },
             },
         },
         MuiPaper: {
             styleOverrides: {
+                root: { backgroundImage: 'none' },
+            },
+        },
+        MuiCard: {
+            styleOverrides: {
+                root: { border: `1px solid ${line}`, borderRadius: 12 },
+            },
+        },
+        MuiButton: {
+            defaultProps: { disableElevation: true },
+            styleOverrides: {
+                root: { borderRadius: 8, lineHeight: 1.45 },
+                outlinedPrimary: { backgroundColor: paper, borderColor: line },
+            },
+        },
+        MuiLink: {
+            defaultProps: { color: 'secondary' },
+        },
+        MuiIconButton: {
+            styleOverrides: {
+                root: { borderRadius: 8 },
+            },
+        },
+        MuiOutlinedInput: {
+            styleOverrides: {
                 root: {
-                    backgroundImage: 'none',
-                    border: '1px solid rgba(30, 41, 59, 0.08)',
+                    backgroundColor: paper,
+                    '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#a3a3a3' },
+                    '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: accent },
                 },
+                notchedOutline: { borderColor: '#d4d4d4' },
+            },
+        },
+        MuiInputLabel: {
+            styleOverrides: {
+                root: { '&.Mui-focused': { color: accent } },
             },
         },
         MuiTabs: {
             styleOverrides: {
-                root: {
-                    minHeight: 44,
-                },
-                indicator: {
-                    height: 3,
-                    borderRadius: 3,
-                    backgroundColor: '#0891b2',
-                },
+                root: { minHeight: 40 },
+                indicator: { height: 2, borderRadius: '2px 2px 0 0', background: accent },
             },
         },
         MuiTab: {
             styleOverrides: {
-                root: {
-                    minHeight: 44,
-                    color: '#334155',
-                    transition: 'color 160ms ease, background-color 160ms ease',
-                    '&.Mui-selected': {
-                        color: '#0f172a',
-                    },
-                },
+                root: { minHeight: 40, color: muted, '&.Mui-selected': { color: accent } },
             },
         },
         MuiListItemButton: {
             styleOverrides: {
-                root: {
-                    borderRadius: 10,
-                    transition: 'background-color 150ms ease, color 150ms ease',
-                    '&:hover': {
-                        backgroundColor: 'rgba(8, 145, 178, 0.08)',
-                    },
-                },
+                root: { borderRadius: 8 },
             },
         },
-        MuiButton: {
+        MuiTableCell: {
             styleOverrides: {
-                root: {
-                    textTransform: 'none',
-                    borderRadius: 10,
-                },
+                root: { borderColor: line },
+                head: { background: canvas, color: muted, fontWeight: 650 },
+            },
+        },
+        MuiTableRow: {
+            styleOverrides: {
+                root: { '&.MuiTableRow-hover:hover': { backgroundColor: '#f5f5f5' } },
+            },
+        },
+        MuiDialog: {
+            styleOverrides: {
+                paper: { border: `1px solid ${line}`, borderRadius: 16 },
+            },
+        },
+        MuiPopover: {
+            styleOverrides: {
+                paper: { border: `1px solid ${line}`, borderRadius: 10 },
+            },
+        },
+        MuiAlert: {
+            styleOverrides: {
+                root: { border: '1px solid', borderColor: 'currentColor' },
+            },
+        },
+        MuiChip: {
+            styleOverrides: {
+                root: { fontWeight: 600 },
+                outlined: { borderColor: alpha(ink, 0.18) },
             },
         },
     },

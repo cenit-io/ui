@@ -27,8 +27,8 @@ import pluralize from "pluralize";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   '&.MuiTableCell-head': {
-    fontWeight: 700,
-    backgroundColor: theme.palette.background.paper
+    fontWeight: 650,
+    backgroundColor: theme.palette.background.default
   },
   '&.MuiTableCell-body': {
     fontSize: 14,
@@ -37,10 +37,10 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   height: '100%',
-  '& th:first-child': {
+  '& th:first-of-type': {
     padding: 0
   },
-  '& td:first-child': {
+  '& td:first-of-type': {
     height: '100%',
     backgroundColor: theme.palette.background.paper,
     padding: 0,
@@ -52,14 +52,14 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   },
   '&:nth-of-type(odd)': {
     backgroundColor: alpha(theme.palette.action.hover, 0.02),
-    '& td:first-child': {
+    '& td:first-of-type': {
       '& .check': {
         backgroundColor: alpha(theme.palette.action.hover, 0.02),
       }
     }
   },
   '&:hover': {
-    '& td:first-child': {
+    '& td:first-of-type': {
       '& .check': {
         background: `${theme.palette.action.hover} !important`
       }
@@ -78,15 +78,10 @@ const EnhancedTableHead = ({ props, onSelectAllClick, order, orderBy, numSelecte
     <TableHead component="thead">
       <StyledTableRow>
         <StyledTableCell padding="checkbox"
-                         style={{
-                           backgroundColor: "#fff",
-                           position: "sticky",
-                           top: 0,
-                           left: 0,
-                           zIndex: 3
-                         }}>
+                         sx={{ position: 'sticky', top: 0, left: 0, zIndex: 3 }}>
           <Checkbox indeterminate={numSelected > 0 && numSelected < rowCount}
-                    checked={numSelected === rowCount}
+                    checked={rowCount > 0 && numSelected === rowCount}
+                    disabled={rowCount === 0}
                     onChange={onSelectAllClick}
                     inputProps={{ 'aria-label': 'Select all' }}
           />
@@ -116,8 +111,9 @@ const EnhancedTableHead = ({ props, onSelectAllClick, order, orderBy, numSelecte
 };
 
 const pageShadowSx = (theme) => ({
-  boxShadow: "0 2px 5px 1px rgb(64 60 67 / 16%)",
-  borderRadius: "6px",
+  boxShadow: theme.shadows[1],
+  border: `1px solid ${theme.palette.divider}`,
+  borderRadius: 1.5,
   backgroundColor: theme.palette.background.paper,
 });
 
@@ -238,7 +234,7 @@ function ListView({ height, dataType, config, onSubjectPicked }) {
          style={{ minHeight: `calc(${height} - 400px)` }}
          sx={{
            position: 'relative',
-           backgroundColor: theme.palette.background.default,
+           backgroundColor: theme.palette.background.paper,
            boxSizing: "border-box",
            padding: theme.spacing(1, .5),
            overflow: "hidden",

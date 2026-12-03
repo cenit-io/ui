@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import queryString from "query-string";
 import { authorize, clearSession, authWithAuthCode, getAccess } from "./services/AuthorizationService";
-import { CircularProgress } from "@mui/material";
+import { CircularProgress, CssBaseline, StyledEngineProvider } from "@mui/material";
+import { ThemeProvider } from "@mui/material/styles";
+import theme from "./theme/theme";
 import Main from "./layout/Main";
 import API from "./services/ApiService";
 import { firstValueFrom } from "rxjs";
@@ -25,7 +27,7 @@ function reset() {
   authorize();
 }
 
-function App() {
+function CenitApp() {
 
   // Runtime config precedence is window.appConfig -> import.meta.env -> defaults.
   session.cenitBackendBaseUrl = runtimeConfig.cenitHost;
@@ -102,9 +104,12 @@ function App() {
   }, [authorizing, clientId]);
 
   if (authorizing) {
-    return <div className='flex full-width full-v-height justify-content-center align-items-center'>
-      <CircularProgress />
-    </div>;
+    return (
+      <main className="session-loading" role="status">
+        <CircularProgress size={26} color="inherit" aria-hidden="true" />
+        <p>Connecting to Cenit…</p>
+      </main>
+    );
   }
 
   return (
@@ -140,4 +145,13 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <StyledEngineProvider injectFirst>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <CenitApp />
+      </ThemeProvider>
+    </StyledEngineProvider>
+  );
+}

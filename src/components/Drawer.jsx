@@ -3,25 +3,21 @@ import React from "react";
 import UserCard from "./UserCard";
 import { useMainContext } from "../layout/MainContext";
 
-const AdminDrawer = ({ children, onClose }) => {
+const AdminDrawer = ({ children, open, onClose }) => {
 
   const [mainContextState] = useMainContext();
 
-  const { idToken, docked } = mainContextState;
+  const { idToken } = mainContextState;
 
   if (!idToken) return <CircularProgress />;
 
   return <Drawer
-    open={docked}
+    open={open}
     onClose={onClose}
     anchor='right'
-    ModalProps={{
-      BackdropProps: {
-        sx: {
-          backdropFilter: 'blur(6px) saturate(120%)',
-          backgroundColor: "rgba(0, 0, 0, 0.05)"
-        }
-      }
+    slotProps={{
+      paper: { sx: { width: 280, maxWidth: '100vw', bgcolor: 'background.default' } },
+      backdrop: { sx: { backdropFilter: 'blur(3px)', bgcolor: 'rgba(0, 0, 0, 0.28)' } },
     }}>
     <UserCard idToken={idToken} onClose={onClose} />
     {children}
