@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import AccessTokensIcon from '@mui/icons-material/VpnKey';
 import { useSpreadState } from "../common/hooks";
 import LinearProgress from "@mui/material/LinearProgress";
@@ -19,7 +19,8 @@ import CopyIcon from '@mui/icons-material/FileCopyOutlined';
 import ExpirationDateTimeViewer from "../viewers/ExpirationDateTimeViewer";
 import copy from 'copy-to-clipboard';
 import { useContainerContext } from "./ContainerContext";
-import { tap, take } from "rxjs/operators";
+import { defer, EMPTY, of, throwError } from "rxjs";
+import { catchError, finalize, ignoreElements, map, tap, take } from "rxjs/operators";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
 import FormEditor from "../components/FormEditor";
@@ -65,6 +66,7 @@ const tableRowToneSx = {
 const AccessTokens = ({ dataType, record, height, width, docked }) => {
   const [state, setState] = useSpreadState();
   const subscriptionBag = useSubscriptionBag();
+  const mutationPending = useRef(false);
 
   const [, setContainerState] = useContainerContext();
 
@@ -142,7 +144,7 @@ const AccessTokens = ({ dataType, record, height, width, docked }) => {
     }
   }));
 
-  const { tokens, tokenForm, rotatesId, issued, loadError, revokeId, revoking, revokeError } = state;
+  const { tokens, tokenForm, rotatesId, issued, loadError, revokeId, busy, revokeError, issueError } = state;
 
   useEffect(() => {
     setContainerState({ breadcrumbActionName: "Tokens" });
@@ -152,25 +154,22 @@ const AccessTokens = ({ dataType, record, height, width, docked }) => {
     };
   }, []);
 
-  useEffect(() => {
-    const subscription = API.get('cenit', 'oauth_access_grant', record.id, 'digest', 'tokens').subscribe({
-      next: tokens => {
-        if (!Array.isArray(tokens)) {
-          setState({ loadError: true });
-          return;
-        }
-        const rows = tokens.map(token => ({
-          ...token,
-          expires_at: token.expires_at ? Date.parse(token.expires_at) : null
-        }));
-        rows.sort((a, b) => (b.expires_at || 0) - (a.expires_at || 0));
-        setState({ tokens: rows, loadError: false });
-      },
-      error: () => setState({ loadError: true })
-    });
+  const loadTokens = useCallback(() => API.get('cenit', 'oauth_access_grant', record.id, 'digest', 'tokens').pipe(
+    tap(result => {
+      if (!Array.isArray(result)) throw new Error('Invalid token list');
+      const rows = result.map(token => ({
+        ...token,
+        expires_at: token.expires_at ? Date.parse(token.expires_at) : null
+      }));
+      rows.sort((a, b) => (b.expires_at || 0) - (a.expires_at || 0));
+      setState({ tokens: rows, loadError: false });
+    })
+  ), [record.id, setState]);
 
+  useEffect(() => {
+    const subscription = loadTokens().subscribe({ error: () => setState({ loadError: true }) });
     return () => subscription.unsubscribe();
-  }, [record.id]);
+  }, [loadTokens, setState]);
 
   if (loadError) {
     return <Alert severity="error">Could not load access tokens.</Alert>;
@@ -179,50 +178,80 @@ const AccessTokens = ({ dataType, record, height, width, docked }) => {
     return <LinearProgress className="full-width" />;
   }
 
-  const revokeToken = () => {
-    const key = 'AccessTokens.revoke';
-    setState({ revoking: true, revokeError: false });
-    const operation = API.delete('cenit', 'oauth_access_grant', record.id, 'digest', 'token', { id: revokeId });
-    subscriptionBag.add(key, operation.pipe(take(1)).subscribe({
-      next: response => {
-        if (response === null) {
-          setState({ revoking: false, revokeError: true });
-        } else {
-          setState({
-            tokens: tokens.filter(token => token.id !== revokeId),
-            issued: null,
-            revokeId: null,
-            revoking: false
-          });
-        }
-      },
-      error: () => setState({ revoking: false, revokeError: true })
-    }));
+  const beginMutation = () => {
+    if (mutationPending.current || issued) return false;
+    mutationPending.current = true;
+    setState({ busy: true });
+    return true;
   };
 
-  const newToken = (_, value) => {
+  const endMutation = () => {
+    mutationPending.current = false;
+    setState({ busy: false });
+  };
+
+  const refreshConflict = () => loadTokens().pipe(map(() => null), catchError(() => of(null)));
+
+  const revokeToken = () => {
+    if (!beginMutation()) return;
+    setState({ revokeError: null });
+    const operation = API.delete('cenit', 'oauth_access_grant', record.id, 'digest', 'token', {
+      id: revokeId,
+      localConflict: true
+    });
+    const subscription = operation.pipe(
+      take(1),
+      catchError(error => {
+        if (error.response?.status === 409) {
+          setState({ revokeError: 'The token cannot be revoked in its current state.' });
+          return refreshConflict().pipe(ignoreElements());
+        }
+        setState({ revokeError: 'Could not revoke the access token.' });
+        return EMPTY;
+      }),
+      finalize(endMutation)
+    ).subscribe(() => setState(current => ({
+      tokens: current.tokens.filter(token => token.id !== revokeId),
+      revokeId: null
+    })));
+    subscriptionBag.add('AccessTokens.revoke', subscription);
+  };
+
+  const newToken = (_, value) => defer(() => {
+    if (!beginMutation()) return of(null);
+    setState({ issueError: null });
     let { note, expires_in, expires_at } = value.get();
     expires_in = +expires_in;
     const token_span = expires_in === -1
       ? Math.floor((Date.parse(expires_at) - Date.now()) / 1000)
       : (expires_in || 720) * 3600;
-    return API.post('cenit', 'oauth_access_grant', record.id, 'digest', 'token', {
+    return API.post('cenit', 'oauth_access_grant', record.id, 'digest', 'token', { localConflict: true }, {
       token_span,
       note: note || '',
       ...(rotatesId ? { rotates_id: rotatesId } : {})
     }).pipe(
       tap(response => {
-        if (!response?.access_token) return;
+        if (!response?.access_token) {
+          setState({ issueError: 'Could not issue the access token.' });
+          return;
+        }
         const newToken = { id: response.id, note, expires_at: Date.parse(response.expires_at) };
-        setState({
+        setState(current => ({
           issued: response.access_token,
-          tokens: [newToken, ...tokens.filter(token => token.id !== rotatesId)],
+          tokens: [newToken, ...current.tokens.filter(token => token.id !== rotatesId)],
           tokenForm: false,
           rotatesId: null
-        });
-      })
+        }));
+      }),
+      catchError(error => {
+        if (error.response?.status !== 409) return throwError(() => error);
+        setState({ issueError: 'The token cannot be rotated in its current state. Close this form and select an active token.' });
+        // FormEditor clears its saving state when the operation emits.
+        return refreshConflict();
+      }),
+      finalize(endMutation)
     );
-  };
+  });
 
   const now = new Date();
 
@@ -250,10 +279,11 @@ const AccessTokens = ({ dataType, record, height, width, docked }) => {
         <div>
           {!current && (
             <>
-              <IconButton aria-label="Rotate token" onClick={() => setState({ tokenForm: true, rotatesId: id, issued: null })}>
+              <IconButton aria-label="Rotate token" disabled={busy || Boolean(issued)}
+                          onClick={() => setState({ tokenForm: true, rotatesId: id, issueError: null })}>
                 <RotateIcon />
               </IconButton>
-              <IconButton aria-label="Revoke token" onClick={() => setState({ revokeId: id, revokeError: false })}>
+              <IconButton aria-label="Revoke token" disabled={busy || Boolean(issued)} onClick={() => setState({ revokeId: id, revokeError: false })}>
                 <DeleteIcon />
               </IconButton>
             </>
@@ -263,13 +293,16 @@ const AccessTokens = ({ dataType, record, height, width, docked }) => {
     </StyledTableRow>
   ));
 
-  const showTokenForm = tokenForm => () => setState({ tokenForm, rotatesId: null, issued: null });
+  const showTokenForm = tokenForm => () => {
+    if (!mutationPending.current && !issued) setState({ tokenForm, rotatesId: null, issueError: null });
+  };
 
   if (tokenForm) {
     return (
       <div className="relative">
         {rotatesId && <Alert severity="info">Issuing a replacement revokes the selected token.</Alert>}
-        <Button onClick={showTokenForm(false)}>Cancel</Button>
+        {issueError && <Alert severity="error">{issueError}</Alert>}
+        <Button onClick={showTokenForm(false)} disabled={busy}>Cancel</Button>
         <FormEditor docked={docked}
                     dataType={tokenFormDataType.current}
                     value={{ expires_in: '720' }}
@@ -283,7 +316,7 @@ const AccessTokens = ({ dataType, record, height, width, docked }) => {
   }
 
   const closeRevocation = () => {
-    if (!revoking) setState({ revokeId: null, revokeError: false });
+    if (!mutationPending.current) setState({ revokeId: null, revokeError: false });
   };
 
   return (
@@ -292,11 +325,11 @@ const AccessTokens = ({ dataType, record, height, width, docked }) => {
         <DialogTitle>Revoke access token?</DialogTitle>
         <DialogContent>
           Requests using this token will stop working.
-          {revokeError && <Alert severity="error">Could not revoke the access token.</Alert>}
+          {revokeError && <Alert severity="error">{revokeError}</Alert>}
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeRevocation} disabled={revoking}>Cancel</Button>
-          <Button onClick={revokeToken} disabled={revoking}>Revoke</Button>
+          <Button onClick={closeRevocation} disabled={busy}>Cancel</Button>
+          <Button onClick={revokeToken} disabled={busy}>Revoke</Button>
         </DialogActions>
       </Dialog>
       {issued && (
@@ -320,7 +353,8 @@ const AccessTokens = ({ dataType, record, height, width, docked }) => {
         <Button variant="outlined"
                 color="primary"
                 endIcon={<AccessTokensIcon />}
-                onClick={showTokenForm(true)}>
+                onClick={showTokenForm(true)}
+                disabled={busy || Boolean(issued)}>
           Create
         </Button>
       </Box>
