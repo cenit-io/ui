@@ -13,7 +13,7 @@ function RetryTask({ dataType, record, containerContext }) {
     })),
     switchMap(ok => {
       if (ok) {
-        return API.get('setup', 'task', record.id, 'digest', 'retry');
+        return API.post('setup', 'task', record.id, 'digest', 'retry', {});
       }
       return of(false);
     })
