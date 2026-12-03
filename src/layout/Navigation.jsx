@@ -48,8 +48,8 @@ function NavItem({ icon, onClick, disabled, text, isRoot, isOpen, dense }) {
         py: dense ? 0.25 : 0.5,
         gap: 1.25,
         color: 'text.secondary',
-        '&.Mui-selected': { color: 'secondary.dark', bgcolor: 'action.selected' },
-        '&.Mui-selected:hover': { bgcolor: 'action.focus' },
+        '&.Mui-selected': { color: 'secondary.main', bgcolor: 'secondary.light' },
+        '&.Mui-selected:hover': { bgcolor: '#dbe8ff' },
         '& .MuiListItemIcon-root': {
           minWidth: 22,
           color: 'inherit',
@@ -156,7 +156,7 @@ function NavGroup({ title, IconComponent, items, open, onClick, onSelect }) {
   );
 }
 
-export default function Navigation({ xs, onToggle }) {
+export default function Navigation({ xs, frameHeight, onToggle }) {
   const [mainContextState, setMainContextState] = useMainContext();
 
   const { docked } = mainContextState;
@@ -298,16 +298,16 @@ export default function Navigation({ xs, onToggle }) {
       component="nav"
       aria-label="Workspace navigation"
       sx={{
-        position: docked ? 'relative' : 'absolute',
+        position: xs || docked ? 'relative' : 'absolute',
         zIndex: 1200,
         flexShrink: 0,
         order: 0,
         width: xs ? '100%' : open ? navigationWidth(theme) : collapsedNavigationWidth(theme),
-        height: xs ? 'auto' : '100dvh',
+        height: xs ? 'auto' : `calc(${frameHeight})`,
         mt: xs ? 0 : `calc(-1 * ${appBarHeight(theme)})`,
         backgroundColor: 'background.default',
-        borderRight: 1,
-        borderColor: 'divider',
+        borderRadius: { xs: 0, sm: 1.5 },
+        overflow: 'hidden',
         boxShadow: !docked && over ? theme.shadows[3] : 'none',
         transition: theme.transitions.create('width', { duration: 170 }),
       }}

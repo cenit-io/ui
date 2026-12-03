@@ -16,12 +16,13 @@ function CollectionActionsToolbar({ dataType, title, selectedKey, onSubjectPicke
   const [containerState, setContainerState] = containerContext;
 
   const { selectedItems, data, selector, breadcrumbActionName, handleAction } = containerState;
+  const hasFilter = Object.keys(selector).length > 0;
 
   const clearSelection = () => {
     if (selectedItems.length) {
       setContainerState({ selectedItems: [] });
       handleAction(dataType, Index.key, onSubjectPicked);
-    } else if (Object.keys(selector).length) {
+    } else if (hasFilter) {
       setContainerState({ actionKey: Filter.key });
     }
   };
@@ -33,7 +34,7 @@ function CollectionActionsToolbar({ dataType, title, selectedKey, onSubjectPicke
                  onDelete={clearSelection}
                  sx={(theme) => ({
                    backgroundColor: theme.palette.background.default,
-                   color: theme.palette.text,
+                   color: theme.palette.text.primary,
                    textTransform: "uppercase",
                    border: `2px solid ${theme.palette.text.secondary}`,
                    borderRadius: "4px",
@@ -41,8 +42,7 @@ function CollectionActionsToolbar({ dataType, title, selectedKey, onSubjectPicke
     />;
   } else {
     if (data) {
-      const selection = Object.keys(selector).length;
-      if (selection) {
+      if (hasFilter) {
         const msg = data.count
           ? `found ${data.count}`
           : 'no records found';
@@ -72,24 +72,20 @@ function CollectionActionsToolbar({ dataType, title, selectedKey, onSubjectPicke
   const mainSectionTitle = localStorage.get(`${dataType.name}`);
 
   return (
-    <Toolbar
-             sx={(theme) => ({
-               display: 'flex',
-               pl: theme.spacing(1),
-               pr: 0,
-               height: appBarHeight(theme),
-               backgroundColor: theme.palette.background.default,
-               [theme.breakpoints.up('sm')]: {
-                 pl: theme.spacing(4),
-                 pr: theme.spacing(4),
-               },
-             })}
-             component="div">
+    <Toolbar component="div" disableGutters
+      sx={theme => ({
+        px: { xs: 1.5, sm: 3 },
+        gap: 1,
+        height: appBarHeight(theme),
+        bgcolor: 'background.paper',
+        borderBottom: 1,
+        borderColor: 'divider',
+      })}>
       <Box
         sx={(theme) => ({
-          flex: '0 0 auto',
-          color: theme.palette.primary.dark,
-          maxWidth: 'calc(100vw - 190px)',
+          flex: '0 1 auto',
+          minWidth: 0,
+          color: theme.palette.text.primary,
         })}>
         <Typography variant="h6"
                     sx={{
@@ -101,9 +97,11 @@ function CollectionActionsToolbar({ dataType, title, selectedKey, onSubjectPicke
           {mainSectionTitle && `${mainSectionTitle} |`} {title} {breadcrumbActionName && ` | ${breadcrumbActionName}`}
         </Typography>
       </Box>
-      <Box className="grow-1" />
-      {chip}
+      <Box sx={{ display: { xs: selectedItems.length || hasFilter ? 'block' : 'none', sm: 'block' } }}>
+        {chip}
+      </Box>
       <ActionPicker kind={ActionKind.collection}
+                    primaryActionKey={selectedKey === Index.key && !selectedItems.length ? 'new' : undefined}
                     arity={selectedItems.length}
                     onAction={actionKey => handleAction(dataType, actionKey, onSubjectPicked)}
                     selectedKey={selectedKey}

@@ -113,7 +113,7 @@ const EnhancedTableHead = ({ props, onSelectAllClick, order, orderBy, numSelecte
 const pageShadowSx = (theme) => ({
   boxShadow: theme.shadows[1],
   border: `1px solid ${theme.palette.divider}`,
-  borderRadius: theme.shape.borderRadius * 1.5,
+  borderRadius: 1.5,
   backgroundColor: theme.palette.background.paper,
 });
 
@@ -234,7 +234,7 @@ function ListView({ height, dataType, config, onSubjectPicked }) {
          style={{ minHeight: `calc(${height} - 400px)` }}
          sx={{
            position: 'relative',
-           backgroundColor: theme.palette.background.default,
+           backgroundColor: theme.palette.background.paper,
            boxSizing: "border-box",
            padding: theme.spacing(1, .5),
            overflow: "hidden",

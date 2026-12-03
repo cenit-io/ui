@@ -2,7 +2,7 @@ import { alpha, createTheme, type Shadows } from '@mui/material/styles';
 
 const ink = '#171717';
 const muted = '#525252';
-const accent = '#404040';
+const accent = '#1d4ed8';
 const line = '#e5e5e5';
 const canvas = '#f7f7f7';
 const paper = '#ffffff';
@@ -18,8 +18,8 @@ for (let elevation = 2; elevation < shadows.length; elevation += 1) {
 
 const theme = createTheme({
     palette: {
-        primary: { light: '#525252', main: ink, dark: '#101010', contrastText: paper },
-        secondary: { light: '#e5e5e5', main: accent, dark: '#262626', contrastText: paper },
+        primary: { light: '#404040', main: '#000000', dark: ink, contrastText: paper },
+        secondary: { light: '#e8f0ff', main: accent, dark: '#1e40af', contrastText: paper },
         background: { default: canvas, paper },
         text: { primary: ink, secondary: muted, disabled: '#737373' },
         divider: line,
@@ -73,6 +73,9 @@ const theme = createTheme({
                 root: { borderRadius: 8, lineHeight: 1.45 },
                 outlinedPrimary: { backgroundColor: paper, borderColor: line },
             },
+        },
+        MuiLink: {
+            defaultProps: { color: 'secondary' },
         },
         MuiIconButton: {
             styleOverrides: {

@@ -148,7 +148,7 @@ const ClosableComponent = ({
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
-          color: buttonProps['aria-selected'] ? 'secondary.dark' : 'text.secondary',
+          color: buttonProps['aria-selected'] ? 'secondary.main' : 'text.secondary',
         }}>
         {children}
       </Button>
@@ -177,7 +177,7 @@ const initialTabs = {
   alertBannerHeight: 1
 }
 
-export default function NavTabs({ docked, width }) {
+export default function NavTabs({ docked, frameHeight, width }) {
   const theme = useTheme();
   const smUp = useMediaQuery(theme.breakpoints.up('sm'));
   const tabGroupId = useId();
@@ -279,7 +279,7 @@ export default function NavTabs({ docked, width }) {
     />
   );
 
-  const containerHeight = `100dvh - ${appBarHeight(theme)} - ${tabs.length ? tabsHeight(theme) : '0px'} - ${alertBannerHeight}px`;
+  const containerHeight = `${frameHeight} - ${appBarHeight(theme)} - ${tabs.length ? tabsHeight(theme) : '0px'} - ${alertBannerHeight}px`;
 
   const containers = tabs.map(
     (key, index) => {

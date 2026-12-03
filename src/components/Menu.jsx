@@ -80,7 +80,7 @@ export default function ({ subject, height }) {
     .sort((a, b) => a.items.length - b.items.length);
 
   return (
-    <Box component="section" sx={{ minHeight: `calc(${height})`, bgcolor: 'background.default', p: { xs: 2, sm: 3.5 } }}>
+    <Box component="section" sx={{ minHeight: `calc(${height})`, bgcolor: 'background.paper', p: { xs: 2, sm: 3.5 } }}>
       <Box sx={{ maxWidth: 1312, mx: 'auto' }}>
         <Box sx={{
           display: 'flex',
@@ -104,12 +104,12 @@ export default function ({ subject, height }) {
           {groups.map(({ title, IconComponent, items }) => (
             <Box key={title} sx={{
               bgcolor: 'background.paper', border: 1, borderColor: 'divider',
-              borderRadius: 1.5, boxShadow: 1, minWidth: 0,
+              borderRadius: 1.5, minWidth: 0,
             }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.75, py: 1.5, borderBottom: 1, borderColor: 'divider' }}>
                 <Box sx={{
                   display: 'grid', placeItems: 'center', width: 34, height: 34, flexShrink: 0,
-                  borderRadius: 1, bgcolor: 'action.selected', color: 'secondary.dark',
+                  borderRadius: 1, bgcolor: 'background.default', color: 'text.primary',
                   '& svg': { width: 20, height: 20 },
                 }}>
                   <IconComponent />
@@ -120,7 +120,10 @@ export default function ({ subject, height }) {
               <List component="div" sx={{ p: 0.75 }}>
                 {items.map(item => (
                   <ListItemButton key={item.title} component="button" type="button" aria-label={item.title} onClick={handleSelect(item)}
-                    sx={{ width: '100%', px: 1, py: 0.5, minHeight: 38, gap: 1 }}>
+                    sx={{
+                      width: '100%', px: 1, py: 0.5, minHeight: 38, gap: 1,
+                      '&:hover, &.Mui-focusVisible': { color: 'secondary.main', bgcolor: 'secondary.light' },
+                    }}>
                     <ListItemIcon sx={{
                       minWidth: 21, color: 'text.secondary',
                       '& svg': { width: 18, height: 18 },

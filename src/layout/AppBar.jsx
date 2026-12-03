@@ -149,7 +149,12 @@ export default function ({ onToggle, navWidth }) {
   );
 
   return (
-    <AppBar position="absolute" sx={{ left: navWidth, width: 'auto', borderBottom: 1, borderColor: 'divider' }}>
+    <AppBar position="absolute" sx={{
+      left: navWidth,
+      width: 'auto',
+      borderRadius: { xs: 0, sm: '12px 12px 0 0' },
+      boxShadow: `inset 0 -1px ${theme.palette.divider}`,
+    }}>
       <Toolbar disableGutters sx={{ minHeight: appBarHeight(theme), px: { xs: 1.25, sm: 2.5 }, gap: { xs: 0.25, sm: 1 } }}>
         {smUp ? (
           <Typography variant="subtitle2" color="text.secondary" sx={{ mr: 'auto' }}>

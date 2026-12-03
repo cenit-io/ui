@@ -68,8 +68,15 @@ function MainLayout() {
     setMainContextState({ docked: !docked });
   };
 
+  const frameInset = xs ? '0px' : currentTheme.spacing(1);
+  const frameHeight = `100dvh - ${frameInset} - ${frameInset}`;
+  const navWidth = xs ? '0px' : (docked ? navigationWidth(currentTheme) : collapsedNavigationWidth(currentTheme));
+  const workspaceLeft = xs ? navWidth : `calc(${navWidth} + ${frameInset})`;
+  const tabsWidth = `100vw - ${frameInset} - ${frameInset} - ${workspaceLeft}`;
+
   let navigationUI = <Navigation key={navKey}
     xs={xs}
+    frameHeight={frameHeight}
     onToggle={switchNavigation} />;
 
   if (xs) {
@@ -80,34 +87,34 @@ function MainLayout() {
     );
   }
 
-  const navWidth = xs ? 0 : (docked ? navigationWidth(currentTheme) : collapsedNavigationWidth(currentTheme));
-  const tabsWidth = navWidth ? `100vw - ${navWidth}` : '100vw';
-
   return (
-    <Box sx={{ position: 'relative', background: currentTheme.palette.background.default }}>
-      <Box
-        sx={{
-          position: 'relative',
-          display: 'flex',
-          height: `calc(100dvh - ${appBarHeight(currentTheme)})`,
-          mt: appBarHeight(currentTheme),
-        }}>
+    <Box sx={{ p: frameInset, bgcolor: 'grey.200' }}>
+      <Box sx={{ position: 'relative', display: 'flow-root' }}>
         <Box
           sx={{
-            flexGrow: 1,
-            order: 1,
-            minWidth: 0,
-            width: `calc(${tabsWidth})`,
-            ...(xs || docked ? {} : { ml: collapsedNavigationWidth(currentTheme) }),
+            position: 'relative',
+            display: 'flex',
+            height: `calc(${frameHeight} - ${appBarHeight(currentTheme)})`,
+            mt: appBarHeight(currentTheme),
           }}>
-          <Tabs docked={docked}
-            width={tabsWidth} />
+          <Box
+            sx={{
+              order: 1,
+              minWidth: 0,
+              width: `calc(${tabsWidth})`,
+              ml: docked ? frameInset : workspaceLeft,
+              bgcolor: 'background.paper',
+              overflow: 'hidden',
+              borderRadius: { xs: 0, sm: '0 0 12px 12px' },
+            }}>
+            <Tabs docked={docked}
+              frameHeight={frameHeight}
+              width={tabsWidth} />
+          </Box>
+          {navigationUI}
         </Box>
-        {
-          navigationUI
-        }
+        <AppBar onToggle={switchNavigation} navWidth={workspaceLeft} />
       </Box>
-      <AppBar onToggle={switchNavigation} navWidth={navWidth} />
     </Box>
   );
 }
