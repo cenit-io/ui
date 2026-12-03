@@ -9,7 +9,7 @@ import {
 
 const OAUTH_SCOPE =
   'openid profile email offline_access session_access multi_tenant read update delete digest ' +
-  'openid create {"namespace":"Setup","name":{"$in":["DataType","JsonDataType","Snippet","Template","LiquidTemplate","Flow","PlainWebhook","Collection","Application"]}}';
+  'openid create {"namespace":"Setup","name":{"$in":["DataType","JsonDataType","Snippet","Template","LiquidTemplate","LiquidConverter","Flow","Observer","PlainWebhook","Collection","Application"]}}';
 
 export const authorize = () => {
   return _authorize(OAUTH_SCOPE);
