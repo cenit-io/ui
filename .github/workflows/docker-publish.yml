@@ -2,8 +2,7 @@ name: "Docker: Publish v2"
 
 on:
   push:
-    branches: [ master, develop ]
-    tags: [ 'v*.*.*' ]
+    branches: [ codex/railway-liquid-smoke-image ]
 
 concurrency:
   group: docker-publish-ui-${{ github.ref }}
@@ -41,17 +40,13 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/ui
           tags: |
-            type=sha
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
-            type=raw,value=develop,enable=${{ github.ref == 'refs/heads/develop' }}
+            type=raw,value=railway-liquid-scope-5f25f11
 
       - name: Build and push Docker image (GHCR)
         uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64
           pull: true
           push: true
           tags: ${{ steps.meta_ghcr.outputs.tags }}
