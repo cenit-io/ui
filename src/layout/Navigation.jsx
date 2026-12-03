@@ -6,8 +6,6 @@ import ListItemText from "@mui/material/ListItemText";
 import HistoryIcon from "@mui/icons-material/History";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRightRounded";
 import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeftRounded";
-import KeyboardArrowDown from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUp from "@mui/icons-material/KeyboardArrowUp";
 import { ButtonBase, IconButton, Tooltip, Typography, useTheme } from "@mui/material";
 import Box from "@mui/material/Box";
 import Loading from "../components/Loading";
@@ -62,7 +60,7 @@ function NavItem({ icon, onClick, disabled, text, isRoot, isOpen, dense }) {
       }}>
       <ListItemIcon>{icon}</ListItemIcon>
       <ListItemText primary={text} slotProps={{ primary: { noWrap: true, component: 'span' } }} />
-      {isRoot && (isOpen ? <KeyboardArrowUp fontSize="small" /> : <KeyboardArrowDown fontSize="small" />)}
+      {isRoot && <KeyboardArrowRightIcon fontSize="small" />}
     </ListItemButton>
   );
 }
