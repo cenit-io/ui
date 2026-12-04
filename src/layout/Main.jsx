@@ -1,9 +1,8 @@
 import React, { useEffect } from 'react';
-import { Box, useMediaQuery, StyledEngineProvider, CssBaseline } from "@mui/material";
+import { Box, useMediaQuery } from "@mui/material";
 import AppBar, { appBarHeight } from './AppBar';
-import Navigation, { navigationWidth } from "./Navigation";
-import { ThemeProvider, useTheme } from '@mui/material/styles';
-import theme from '../theme/theme';
+import Navigation, { collapsedNavigationWidth, navigationWidth } from "./Navigation";
+import { useTheme } from '@mui/material/styles';
 import Drawer from "../components/Drawer";
 import Tabs from "./Tabs";
 import ConfigService from "../services/ConfigService";
@@ -19,8 +18,7 @@ function MainLayout() {
   const currentTheme = useTheme();
   const xs = useMediaQuery(currentTheme.breakpoints.down('sm'));
 
-  const { docked } = mainContextState;
-  const setDocked = docked => setMainContextState({ docked });
+  const { docked, mobileNavigationOpen } = mainContextState;
 
   useEffect(() => {
     const subscription = NavSubject.pipe(
@@ -61,64 +59,72 @@ function MainLayout() {
   }
 
   const switchNavigation = () => {
+    if (xs) {
+      setMainContextState({ mobileNavigationOpen: !mobileNavigationOpen });
+      return;
+    }
+
     localStorage.set('docked', String(!docked));
-    setDocked(!docked);
+    setMainContextState({ docked: !docked });
   };
+
+  const frameInset = xs ? '0px' : currentTheme.spacing(1);
+  const frameHeight = `100dvh - ${frameInset} - ${frameInset}`;
+  const navWidth = xs ? '0px' : (docked ? navigationWidth(currentTheme) : collapsedNavigationWidth(currentTheme));
+  const workspaceLeft = xs ? navWidth : `calc(${navWidth} + ${frameInset})`;
+  const tabsWidth = `100vw - ${frameInset} - ${frameInset} - ${workspaceLeft}`;
 
   let navigationUI = <Navigation key={navKey}
     xs={xs}
+    frameHeight={frameHeight}
     onToggle={switchNavigation} />;
 
   if (xs) {
     navigationUI = (
-      <Drawer onClose={switchNavigation}>
+      <Drawer open={Boolean(mobileNavigationOpen)} onClose={switchNavigation}>
         {navigationUI}
       </Drawer>
     );
   }
 
-  const navWidth = xs ? 0 : (docked ? navigationWidth(currentTheme) : `calc(${currentTheme.spacing(10)} + 5px)`);
-  const tabsWidth = navWidth ? `100vw - ${navWidth}` : '100vw';
-
   return (
-    <Box sx={{ position: 'relative', background: currentTheme.palette.background.default }}>
-      <Box
-        sx={{
-          position: 'relative',
-          display: 'flex',
-          height: `calc(100vh - ${appBarHeight(currentTheme)})`,
-          mt: appBarHeight(currentTheme),
-        }}>
+    <Box sx={{ p: frameInset, bgcolor: 'grey.200' }}>
+      <Box sx={{ position: 'relative', display: 'flow-root' }}>
         <Box
           sx={{
-            flexGrow: 1,
-            order: 1,
-            width: `calc(${tabsWidth})`,
-            ...(xs || docked ? {} : { ml: `calc(${currentTheme.spacing(10)} + 5px)` }),
+            position: 'relative',
+            display: 'flex',
+            height: `calc(${frameHeight} - ${appBarHeight(currentTheme)})`,
+            mt: appBarHeight(currentTheme),
           }}>
-          <Tabs docked={docked}
-            width={tabsWidth} />
+          <Box
+            sx={{
+              order: 1,
+              minWidth: 0,
+              width: `calc(${tabsWidth})`,
+              ml: docked ? frameInset : workspaceLeft,
+              bgcolor: 'background.paper',
+              overflow: 'hidden',
+              borderRadius: { xs: 0, sm: '0 0 12px 12px' },
+            }}>
+            <Tabs docked={docked}
+              frameHeight={frameHeight}
+              width={tabsWidth} />
+          </Box>
+          {navigationUI}
         </Box>
-        {
-          navigationUI
-        }
+        <AppBar onToggle={switchNavigation} navWidth={workspaceLeft} />
       </Box>
-      <AppBar onToggle={switchNavigation} />
     </Box>
   );
 }
 
 export default function Main() {
   return (
-    <StyledEngineProvider injectFirst>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <MainContext>
-          <TenantContext>
-            <MainLayout />
-          </TenantContext>
-        </MainContext>
-      </ThemeProvider>
-    </StyledEngineProvider>
+    <MainContext>
+      <TenantContext>
+        <MainLayout />
+      </TenantContext>
+    </MainContext>
   );
 }

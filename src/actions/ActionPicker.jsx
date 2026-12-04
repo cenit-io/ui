@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Box, Tooltip } from "@mui/material";
+import { Box, Button, Tooltip } from "@mui/material";
 import IconButton from '@mui/material/IconButton';
 import ActionRegistry, { ActionKind } from "./ActionRegistry";
 import { useContainerContext } from "./ContainerContext";
@@ -27,7 +27,7 @@ function match(target, criteria) {
 }
 
 function ActionPicker(
-  { disabled, kind, arity, selectedKey, onAction, dataType, selectedItems: customSelectedItems, record: customRecord }
+  { disabled, kind, arity, selectedKey, onAction, dataType, selectedItems: customSelectedItems, record: customRecord, primaryActionKey }
 ) {
   const [state, setState] = useSpreadState({
     actions: [],
@@ -117,14 +117,17 @@ function ActionPicker(
     onAction(actionKey);
   };
 
+  const primaryAction = primaryActionKey && actions.find(action => action.key === primaryActionKey);
+  const utilityActions = primaryAction ? actions.filter(action => action !== primaryAction) : actions;
+
   const parseSpacing = (value) => typeof value === 'number' ? value : parseFloat(value);
   let max = Math.max(
     0,
     Math.floor((width - parseSpacing(theme.spacing(0.5))) / parseSpacing(theme.spacing(6)))
   );
 
-  if (max < actions.length) {
-    max--;
+  if (max < utilityActions.length) {
+    max = Math.max(0, max - 1);
   }
 
   const iconFor = action => (config.actions && config.actions[action.key]?.icon) || action.icon;
@@ -132,9 +135,9 @@ function ActionPicker(
   const actionsControls = [];
 
   let cursor = 0;
-  for (let i = 0; i < max && i < actions.length; i++) {
+  for (let i = 0; i < max && i < utilityActions.length; i++) {
     cursor++;
-    const action = actions[i];
+    const action = utilityActions[i];
 
     let Icon = iconFor(action);
 
@@ -154,7 +157,7 @@ function ActionPicker(
                title={title}
                arrow>
         <IconButton
-          aria-label={action.title}
+          aria-label={typeof action.title === "string" ? action.title : title}
           color={selectedKey === action.key ? (action.activeColor || 'primary') : 'default'}
           onClick={handleAction(action.key)}
           disabled={disabled}
@@ -169,26 +172,27 @@ function ActionPicker(
   }
 
   let menu;
-  if (max < actions.length) {
+  if (max < utilityActions.length) {
     actionsControls.push(
       <Tooltip key="_more_actions" title="More" arrow>
         <IconButton
           disabled={disabled}
-          onClick={({ target }) => setState({ moreEl: target })}
+          aria-label="More actions"
+          onClick={({ currentTarget }) => setState({ moreEl: currentTarget })}
           size="large">
           <MoreIcon />
         </IconButton>
       </Tooltip>
     );
     menu = [];
-    while (cursor < actions.length) {
-      const action = actions[cursor];
+    while (cursor < utilityActions.length) {
+      const action = utilityActions[cursor];
       const Icon = iconFor(action);
       const title = typeof action.title === "function"
         ? action.title.call(this, containerState)
         : action.title;
       menu.push(
-        <MenuItem key={`action_${action.key}`} button onClick={handleAction(action.key)}>
+        <MenuItem key={`action_${action.key}`} onClick={handleAction(action.key)}>
           <ListItemIcon>
             <Icon />
           </ListItemIcon>
@@ -207,19 +211,33 @@ function ActionPicker(
     );
   }
 
+  const PrimaryIcon = primaryAction && iconFor(primaryAction);
+
   return (
-    <Box
-      ref={frame}
-      sx={{
+    <Box sx={{
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+      flex: '1 1 0',
+      minWidth: theme.spacing(primaryAction ? 16 : 6),
+      gap: 0.75,
+    }}>
+      <Box ref={frame} sx={{
         display: 'flex',
-        flexGrow: 1,
-        color: theme.palette.text.secondary,
-        minWidth: theme.spacing(6),
+        flex: '1 1 0',
+        minWidth: 0,
         overflow: 'hidden',
-        pl: theme.spacing(0.5),
         justifyContent: 'flex-end',
       }}>
-      {actionsControls}
+        {actionsControls}
+      </Box>
+      {primaryAction && (
+        <Button variant="contained" disabled={disabled}
+          startIcon={<PrimaryIcon />} onClick={handleAction(primaryAction.key)}
+          sx={{ flexShrink: 0, minHeight: 36 }}>
+          {primaryAction.title}
+        </Button>
+      )}
       {menu}
     </Box>
   );

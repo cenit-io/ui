@@ -221,7 +221,7 @@ function CollectionContainerLayout({ docked, subject, height, width, onSubjectPi
           overflow: 'auto',
           position: 'relative',
           height: `calc(${componentHeight})`,
-          backgroundColor: theme.palette.background.default,
+          backgroundColor: theme.palette.background.paper,
         }}>
         {action}
       </Box>

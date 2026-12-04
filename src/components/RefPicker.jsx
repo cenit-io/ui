@@ -21,7 +21,7 @@ import { useSpreadState } from "../common/hooks";
 import zzip from "../util/zzip";
 
 function RefPicker({
-  text, label, disabled, inputClasses, inputSx, readOnly, placeholder, dataType,
+  text, label, inputLabel, disabled, inputClasses, inputSx, readOnly, placeholder, dataType,
   onPick, anchor, baseSelector, additionalViewportProps
 }) {
 
@@ -190,9 +190,10 @@ function RefPicker({
           sx={{
             minWidth: theme => theme.spacing(20),
             position: 'absolute',
-            top: theme => theme.spacing(6),
-            background: 'white',
-            border: 'gray',
+            top: 'calc(100% + 6px)',
+            backgroundColor: 'background.paper',
+            border: 1,
+            borderColor: 'divider',
             zIndex: 5,
             ...(anchor === 'right' ? { right: 0 } : { left: 0 }),
           }}
@@ -207,8 +208,7 @@ function RefPicker({
   }
 
   const inputProps = {
-    key: key,
-    inputProps: { ref, readOnly: Boolean(readOnly) },
+    inputProps: { ref, readOnly: Boolean(readOnly), 'aria-label': inputLabel },
     editable: String(query !== null),
     onFocus: handleFocus,
     onChange: handleChange,
@@ -221,9 +221,9 @@ function RefPicker({
 
   let input;
   if (inputClasses || inputSx) {
-    input = <InputBase {...inputProps} classes={inputClasses} sx={{ ...inputSx, flexGrow: 1 }} style={{ flexGrow: 1 }} />;
+    input = <InputBase key={key} {...inputProps} classes={inputClasses} sx={{ ...inputSx, flexGrow: 1 }} style={{ flexGrow: 1 }} />;
   } else {
-    input = <TextField {...inputProps} style={{ flexGrow: 1 }} />;
+    input = <TextField key={key} {...inputProps} style={{ flexGrow: 1 }} />;
   }
 
   return (

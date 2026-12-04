@@ -1,14 +1,12 @@
 import React, { useEffect } from "react";
 import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import HistoryIcon from "@mui/icons-material/History";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRightRounded";
 import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeftRounded";
-import KeyboardArrowDown from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUp from "@mui/icons-material/KeyboardArrowUp";
-import { alpha, IconButton, Typography, useTheme } from "@mui/material";
+import { ButtonBase, IconButton, Tooltip, Typography, useTheme } from "@mui/material";
 import Box from "@mui/material/Box";
 import Loading from "../components/Loading";
 import Skeleton from '@mui/material/Skeleton';
@@ -29,55 +27,41 @@ import FrezzerLoader from "../components/FrezzerLoader";
 import { isSuperAdmin, useTenantContext } from "./TenantContext";
 import EmbeddedAppService from "../services/EnbeddedAppService";
 import brandLogoUrl from "../util/brandLogoUrl";
+import { appBarHeight } from "./AppBar";
 
 function NavItem({ icon, onClick, disabled, text, isRoot, isOpen, dense }) {
   return (
-    <ListItem
-      button
-      component="div"
+    <ListItemButton
+      component="button"
+      type="button"
       disabled={disabled}
+      aria-label={typeof text === 'string' ? text : undefined}
       onClick={onClick}
-      sx={(theme) => ({
-        px: 1.2,
-        py: dense ? 0.35 : 0.55,
-        mt: 0.2,
-        borderRadius: 1.2,
-        color: theme.palette.text.secondary,
-        borderLeft: `2px solid ${isOpen ? theme.palette.secondary.main : 'transparent'}`,
-        backgroundColor: isOpen ? alpha(theme.palette.secondary.main, 0.1) : 'transparent',
-        transition: "background-color 150ms ease, color 150ms ease, border-color 150ms ease",
+      aria-expanded={isRoot ? Boolean(isOpen) : undefined}
+      selected={Boolean(isOpen)}
+      sx={{
+        width: '100%',
+        minHeight: dense ? 34 : 40,
+        px: 1.25,
+        py: dense ? 0.25 : 0.5,
+        gap: 1.25,
+        color: 'text.secondary',
+        '&.Mui-selected': { color: 'secondary.main', bgcolor: 'secondary.light' },
+        '&.Mui-selected:hover': { bgcolor: '#dbe8ff' },
         '& .MuiListItemIcon-root': {
-          minWidth: 36,
+          minWidth: 22,
           color: 'inherit',
+          '& svg': { width: 20, height: 20 },
         },
         '& .MuiListItemText-primary': {
-          fontWeight: isRoot || isOpen ? 600 : 500,
+          fontSize: 14,
+          fontWeight: isRoot || isOpen ? 650 : 500,
         },
-        '&:hover': {
-          backgroundColor: alpha(theme.palette.secondary.main, 0.14),
-          color: theme.palette.text.primary,
-        },
-      })}>
+      }}>
       <ListItemIcon>{icon}</ListItemIcon>
-      <ListItemText>
-        <div
-          style={{
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-          }}
-        >
-          {text}
-        </div>
-      </ListItemText>
-      {isRoot && (
-        <div>
-          <IconButton color="inherit" size="small">
-            {isOpen ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
-          </IconButton>
-        </div>
-      )}
-    </ListItem>
+      <ListItemText primary={text} slotProps={{ primary: { noWrap: true, component: 'span' } }} />
+      {isRoot && <KeyboardArrowRightIcon fontSize="small" />}
+    </ListItemButton>
   );
 }
 
@@ -116,7 +100,7 @@ function NavSubject({ subject, onClick }) {
         height={theme.spacing(3)}
       />
     );
-    text = <Skeleton variante="text" component="div" />;
+    text = <Skeleton variant="text" component="div" />;
   }
 
   return (
@@ -124,7 +108,8 @@ function NavSubject({ subject, onClick }) {
   );
 }
 
-export const navigationWidth = (theme) => theme.spacing(35);
+export const navigationWidth = (theme) => theme.spacing(30);
+export const collapsedNavigationWidth = (theme) => theme.spacing(8);
 
 function NavGroup({ title, IconComponent, items, open, onClick, onSelect }) {
   const [tenantState] = useTenantContext();
@@ -152,15 +137,8 @@ function NavGroup({ title, IconComponent, items, open, onClick, onSelect }) {
       />
       <Collapse in={open}>
         <List
-          component="ul"
-          sx={(theme) => ({
-            background: alpha(theme.palette.secondary.main, 0.06),
-            borderRadius: 1.2,
-            ml: 0.6,
-            mr: 0.2,
-            mb: 0.4,
-            p: 0.25,
-          })}>
+          component="div"
+          sx={{ borderLeft: 1, borderColor: 'divider', ml: 2.5, pl: 0.75, py: 0.5 }}>
           {items.map((item, index) => (
             <NavItem
               key={`item_${index}`}
@@ -176,7 +154,7 @@ function NavGroup({ title, IconComponent, items, open, onClick, onSelect }) {
   );
 }
 
-export default function Navigation({ xs, onToggle }) {
+export default function Navigation({ xs, frameHeight, onToggle }) {
   const [mainContextState, setMainContextState] = useMainContext();
 
   const { docked } = mainContextState;
@@ -188,7 +166,7 @@ export default function Navigation({ xs, onToggle }) {
     menuGroups: [],
   });
 
-  const { navigation, over, openIndex, item, embeddedApps, menuGroups } = state;
+  const { navigation, over, focused, openIndex, item, embeddedApps, menuGroups } = state;
   const theme = useTheme();
 
   useEffect(() => {
@@ -210,7 +188,7 @@ export default function Navigation({ xs, onToggle }) {
     if (item) {
       const subscription = DataType.find(item.$ref).subscribe((dt) => {
         if (xs) {
-          setMainContextState({ docked: false });
+          setMainContextState({ mobileNavigationOpen: false });
         }
         if (dt?.id) {
           TabsSubject.next({
@@ -238,17 +216,14 @@ export default function Navigation({ xs, onToggle }) {
 
   const setOver = (over) => setState({ over });
 
-  const handleHomeAccess = () =>
-    TabsSubject.next({
-      key: MenuSubject.instance().key,
-    });
-
   const select = (key) => () => {
     if (xs) {
-      setMainContextState({ docked: false });
+      setMainContextState({ mobileNavigationOpen: false });
     }
     TabsSubject.next({ key });
   };
+
+  const handleHomeAccess = select(MenuSubject.instance().key);
 
   const selectItem = (item, text) => {
     localStorage.set(`${item.$ref.name}`, text);
@@ -265,10 +240,7 @@ export default function Navigation({ xs, onToggle }) {
     />
   ));
 
-  const openEmbeddedApp = (id) => () =>
-    TabsSubject.next({
-      key: EmbeddedAppSubject.for(id).key,
-    });
+  const openEmbeddedApp = (id) => select(EmbeddedAppSubject.for(id).key);
 
   embeddedApps.forEach(({ id, title }) =>
     menuItems.push(
@@ -297,48 +269,16 @@ export default function Navigation({ xs, onToggle }) {
       })
       .filter((item) => item);
     nav = (
-      <List
-        style={{
-          overflowX: "hidden",
-          padding: "0 0.9rem",
-          margin: "-0.15rem 0",
-        }}
-        component="ul"
-      >
-        <ListItem
-          button
-          component="div"
-          sx={{
-            px: 1.2,
-            py: 0.5,
-            borderRadius: 1.2,
-            color: theme.palette.text.secondary,
-            '& .MuiListItemText-primary': { fontWeight: 600 },
-            '&:hover': {
-              backgroundColor: alpha(theme.palette.secondary.main, 0.14),
-              color: theme.palette.text.primary,
-            },
-          }}
-          onClick={() =>
-            setState({ openIndex: openIndex === "recent" ? -1 : "recent" })
-          }
-        >
-          <ListItemIcon>
-            <HistoryIcon component="svg" />
-          </ListItemIcon>
-          <ListItemText>Recent</ListItemText>
-        </ListItem>
+      <List component="div" sx={{ px: 1.25, py: 1.5 }}>
+        <NavItem
+          icon={<HistoryIcon />}
+          text="Recent"
+          isRoot
+          isOpen={openIndex === "recent"}
+          onClick={() => setState({ openIndex: openIndex === "recent" ? -1 : "recent" })}
+        />
         <Collapse in={openIndex === "recent"}>
-          <List
-            component="ul"
-            sx={(currentTheme) => ({
-              background: alpha(currentTheme.palette.secondary.main, 0.06),
-              borderRadius: 1.2,
-              ml: 0.6,
-              mr: 0.2,
-              mb: 0.4,
-              p: 0.25,
-            })}>
+          <List component="div" sx={{ borderLeft: 1, borderColor: 'divider', ml: 2.5, pl: 0.75, py: 0.5 }}>
             {nav}
           </List>
         </Collapse>
@@ -349,136 +289,74 @@ export default function Navigation({ xs, onToggle }) {
     nav = <Loading />;
   }
 
-  const open = docked || over;
-
-  const BrandLogo = () => (
-    <Box
-      sx={(currentTheme) => ({
-        backgroundColor: currentTheme.palette.background.paper,
-        borderBottom: `1px solid ${alpha(currentTheme.palette.primary.dark, 0.08)}`,
-        boxSizing: "border-box",
-        position: "sticky",
-        top: 0,
-        zIndex: 1400,
-        width: "100%",
-        display: "flex",
-        justifyContent: "start",
-        pt: "0.7rem",
-      })}>
-      <Box sx={{ width: "43px" }}>
-        {!xs && (
-          <img
-            src={brandLogoUrl()}
-            alt="Brand Logo"
-            onClick={handleHomeAccess}
-            style={{
-              cursor: "pointer",
-              marginLeft: "1.35rem",
-              marginBottom: "1.3rem",
-              width: "100%",
-            }}
-          />
-        )}
-      </Box>
-      {open && !xs && (
-        <Typography
-          variant="h5"
-          onClick={handleHomeAccess}
-          sx={{
-            fontWeight: 800,
-            ml: "1.4rem",
-            cursor: "pointer",
-            lineHeight: "0.85",
-            fontSize: "1.5rem",
-            color: currentTheme => currentTheme.palette.primary.dark,
-            letterSpacing: "-0.02em",
-          }}>
-          Cenit IO
-        </Typography>
-      )}
-    </Box>
-  );
+  const open = xs || docked || over || focused;
 
   return (
     <Box
+      component="nav"
+      aria-label="Workspace navigation"
       sx={{
-        position: "relative",
-        boxShadow: theme.shadows[4],
-        zIndex: 1100,
-        background: theme.palette.background.paper,
-        borderRight: `1px solid ${alpha(theme.palette.primary.dark, 0.08)}`,
+        position: xs || docked ? 'relative' : 'absolute',
+        zIndex: 1200,
+        flexShrink: 0,
         order: 0,
-        width: open ? navigationWidth(theme) : theme.spacing(10) + 5,
-        boxSizing: "border-box",
-        transition: theme.transitions.create(["width"], {
-          easing: theme.transitions.easing.sharp,
-          duration: open
-            ? theme.transitions.duration.enteringScreen
-            : theme.transitions.duration.leavingScreen,
-        }),
-      }}
-      style={{
-        position: docked ? "relative" : "absolute",
-        height: docked && !xs ? "unset" : "100vh",
-        minHeight: docked && !xs ? "unset" : "100vh",
-        zIndex: "1300",
-        marginTop: xs ? "initial" : "-64px",
+        width: xs ? '100%' : open ? navigationWidth(theme) : collapsedNavigationWidth(theme),
+        height: xs ? 'auto' : `calc(${frameHeight})`,
+        mt: xs ? 0 : `calc(-1 * ${appBarHeight(theme)})`,
+        backgroundColor: 'background.default',
+        borderRadius: { xs: 0, sm: 1.5 },
+        overflow: 'hidden',
+        boxShadow: !docked && over ? theme.shadows[3] : 'none',
+        transition: theme.transitions.create('width', { duration: 170 }),
       }}
       onMouseEnter={() => setOver(true)}
       onMouseLeave={() => setOver(false)}
+      onFocus={(event) => {
+        if (event.target.matches(':focus-visible')) setState({ focused: true });
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setState({ focused: false });
+      }}
     >
-      <Box
-        style={{
-          display: "block",
-          overflow: xs ? "hidden" : "auto",
-          overflowX: !docked ? "hidden" : "auto",
-          height: "100%",
-          width: "100%",
-          boxSizing: "border-box",
-        }}
-      >
-        <BrandLogo />
-        {nav}
-        {item && <FrezzerLoader />}
-        {!xs && (
-          <Box
-            sx={{
-              position: "absolute",
-              top: "1rem",
-              right: "-14px",
-              height: "2rem",
-              width: "2rem",
-              background: theme.palette.background.paper,
-              display: "flex",
-              alignItems: "center",
-              borderRadius: "50%",
-              border: `1px solid ${alpha(theme.palette.primary.dark, 0.14)}`,
-              boxShadow: theme.shadows[3],
-              zIndex: 1500,
+      <Box sx={{ overflowY: 'auto', overflowX: 'hidden', height: '100%', scrollbarWidth: 'thin' }}>
+        <Box sx={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          height: appBarHeight(theme),
+          px: 1.25,
+          backgroundColor: 'background.default',
+          borderBottom: 1,
+          borderColor: 'divider',
+        }}>
+          <Tooltip title="Quick Access">
+            <ButtonBase onClick={handleHomeAccess} aria-label="Quick Access" sx={{
+              gap: 1.25, minHeight: 36, px: 0.875, borderRadius: 1,
+              '&:hover': { bgcolor: 'action.hover' },
             }}>
-            {docked && (
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={onToggle}
-                size="small"
-                sx={{ color: theme.palette.primary.main }}>
-                <KeyboardArrowLeftIcon />
+              <img src={brandLogoUrl()} alt="" width="25" height="15" />
+              {open && <Typography sx={{ fontSize: 16, fontWeight: 750, letterSpacing: '-0.035em', whiteSpace: 'nowrap' }}>Cenit</Typography>}
+            </ButtonBase>
+          </Tooltip>
+          {!xs && open && (
+            <Tooltip title={docked ? 'Collapse navigation' : 'Pin navigation'}>
+              <IconButton aria-label={docked ? 'Collapse navigation' : 'Pin navigation'} onClick={onToggle} size="small">
+                {docked ? <KeyboardArrowLeftIcon fontSize="small" /> : <KeyboardArrowRightIcon fontSize="small" />}
               </IconButton>
-            )}
-
-            {!docked && (
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={onToggle}
-                size="small"
-                sx={{ color: theme.palette.primary.main }}>
-                <KeyboardArrowRightIcon />
-              </IconButton>
-            )}
-          </Box>
-        )}
+            </Tooltip>
+          )}
+        </Box>
+        <Box sx={open ? {} : {
+          '& .MuiListItemText-root, & .MuiListItemButton-root > .MuiSvgIcon-root': { display: 'none' },
+          '& .MuiListItemButton-root': { justifyContent: 'center', p: 0.5 },
+          '& .MuiCollapse-root': { display: 'none' },
+        }}>
+          {nav}
+        </Box>
+        {item && <FrezzerLoader />}
       </Box>
     </Box>
   );
