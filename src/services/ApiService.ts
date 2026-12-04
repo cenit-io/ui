@@ -17,9 +17,12 @@ export const ApiResource = function (this: any, ...args: any[]) {
   let onUploadProgress: any;
   let cancelToken: any;
   let responseType: any;
+  let localConflict = false;
 
   if (params && params.constructor === Object) {
-    params = args.pop();
+    const { localConflict: handleConflict, ...requestOptions } = args.pop();
+    localConflict = handleConflict === true;
+    params = requestOptions;
 
     onUploadProgress = params.onUploadProgress;
     delete params.onUploadProgress;
@@ -49,6 +52,7 @@ export const ApiResource = function (this: any, ...args: any[]) {
   };
 
   this.path = args.join('/');
+  this.localConflict = localConflict;
 
   this.get = () => from(apiRequest({ url: this.path, method: 'GET', ...config }));
 
@@ -85,9 +89,11 @@ const API = {
 
   post: (...args: any[]): Observable<any> => {
     const data = args.pop();
-    return (new ApiResource(...args)).post(data).pipe(
+    const resource = new ApiResource(...args);
+    return resource.post(data).pipe(
       catchError((e: any) => {
         if (e.response) {
+          if (e.response.status === 409 && resource.localConflict) return throwError(e);
           switch (e.response.status) {
             case 404:
               break;
@@ -107,12 +113,14 @@ const API = {
   },
 
   delete: (...args: any[]): Observable<any> => {
-    return (new ApiResource(...args)).delete().pipe(
+    const resource = new ApiResource(...args);
+    return resource.delete().pipe(
       catchError((e: any) => {
         if (axios.isCancel(e)) {
           throw e;
         }
         if (e.response) {
+          if (e.response.status === 409 && resource.localConflict) return throwError(e);
           switch (e.response.status) {
             case 404:
             case 422:
